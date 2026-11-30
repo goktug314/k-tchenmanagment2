@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutfak Yönetim Programı — Kitchen Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes pulse-urgent {
+      0%, 100% { background-color: rgba(220, 38, 38, 0.92); }
+      50% { background-color: rgba(153, 27, 27, 0.98); }
+    }
+    .kds-late {
+      animation: pulse-urgent 1.4s infinite;
+    }
+    .tab-btn.active {
+      border-bottom: 3px solid #f59e0b;
+      color: #fbbf24;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+  <!-- Üst Header -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-lg shadow">
+          KDS
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+            Mutfak Yönetim Programı <span class="text-xs font-medium text-amber-400 ml-1">Stok • Reçete • Hazırlık Süresi</span>
+          </h1>
+          <p class="text-xs text-slate-400">Manuel Sipariş Akışı • Kuru Depo / Buzdolabı / Derin Dondurucu</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="text-xs text-slate-400 hidden sm:inline">Rol Görünümü:</label>
+        <select id="roleSelect" onchange="applyRoleView()" class="bg-slate-800 border border-slate-700 text-xs sm:text-sm rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-amber-400">
+          <option value="ALL">Tüm İstasyonlar (Şef / Genel)</option>
+          <option value="LINE">Hat / Mutfak Personeli</option>
+          <option value="STORAGE">Depo Görevlisi</option>
+          <option value="NEWBIE">Yeni Personel (Rehber & Plan)</option>
+        </select>
+
+        <button onclick="resetDemoData()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg text-slate-200 transition">
+          Verileri Sıfırla
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasyon Sekmeleri -->
+    <nav class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 border-t border-slate-800/80">
+      <button onclick="switchTab('kds')" id="tab-kds" class="tab-btn active px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+        1. Manuel Sipariş & Hazırlık
+      </button>
+      <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white transition">
+        2. Stok & Depolama
+      </button>
+      <button onclick="switchTab('recipes')" id="tab-recipes" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white transition">
+        3. Reçeteler & Görsel Rehber
+      </button>
+      <button onclick="switchTab('layout')" id="tab-layout" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white transition">
+        4. Mutfak Yerleşim Planı
+      </button>
+      <button onclick="switchTab('testing')" id="tab-testing" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white transition">
+        5. Kullanıcı Testi (11 Kişi)
+      </button>
+    </nav>
+  </header>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Üst Özet Kartları -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Aktif Mutfak Fişi</div>
+        <div id="statActiveOrders" class="text-2xl font-extrabold text-amber-400 mt-1">0</div>
+        <div class="text-[11px] text-slate-500 mt-1">Manuel gelen siparişler</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Tamamlanan Yemek</div>
+        <div id="statCompletedCount" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
+        <div class="text-[11px] text-slate-500 mt-1">Stoktan otomatik düşüldü</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Ort. Hazırlık Süresi</div>
+        <div id="statAvgPrep" class="text-2xl font-extrabold text-sky-400 mt-1">0.0 dk</div>
+        <div class="text-[11px] text-slate-500 mt-1">Tamamlanan porsiyon ort.</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Düşük Stok Uyarısı</div>
+        <div id="statLowStock" class="text-2xl font-extrabold text-rose-400 mt-1">0</div>
+        <div class="text-[11px] text-slate-500 mt-1">Kritik seviye altı ürün</div>
+      </div>
+    </section>
+
+    <!-- Düşük Stok Uyarı Bandı -->
+    <div id="lowStockBanner" class="hidden bg-rose-950/80 border border-rose-700/80 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-xs font-bold uppercase">Uyarı</span>
+        <div>
+          <p class="text-sm font-semibold text-rose-100">Kritik Seviyenin Altına Düşen Ürünler Var!</p>
+          <p id="lowStockNames" class="text-xs text-rose-300"></p>
+        </div>
+      </div>
+      <button onclick="switchTab('stock')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">
+        Depo & Tedarik Listesine Git →
+      </button>
+    </div>
+
+    <!-- SEKME 1: MANUEL SİPARİŞ & HAZIRLIK SÜRESİ -->
+    <section id="view-kds" class="space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Manuel Sipariş Girişi (Adisyon / Fiş Oluştur)</h2>
+            <p class="text-xs text-slate-400">Siparişler mutfağa manuel iletilir; hangi yemeğin hazırlandığı ve kaç dakika sürdüğü kayıt altına alınır.</p>
+          </div>
+          <button onclick="simulateFastForwardAll()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-lg text-amber-300 transition">
+            ⏱ Aktif Fişleri +2 dk İleri Sar (Test)
+          </button>
+        </div>
+
+        <form onsubmit="createOrder(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Masa / Fiş Notu</label>
+            <input id="orderRef" type="text" required placeholder="Örn: Masa 4 - Manuel Fiş" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div class="md:col-span-4">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Yemek Reçetesi</label>
+            <select id="orderRecipeSelect" onchange="renderOrderStockPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Porsiyon</label>
+            <select id="orderQty" onchange="renderOrderStockPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+              <option value="1">1 Porsiyon (1x)</option>
+              <option value="2">2 Porsiyon (2x)</option>
+              <option value="3">3 Porsiyon (3x)</option>
+              <option value="4">4 Porsiyon (4x)</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm py-2.5 px-4 rounded-xl shadow transition">
+              + Fişi Mutfağa Gönder
+            </button>
+          </div>
+        </form>
+
+        <div id="orderStockPreview" class="mt-4 bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs"></div>
+      </div>
+
+      <div>
+        <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+          <span>Aktif Mutfak Fişleri</span>
+          <span class="text-xs font-normal text-slate-400">• Tamamlandığında hazırlık süresi kaydedilir ve malzemeler stoktan düşülür</span>
+        </h3>
+        <div id="kdsTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Hazırlık Süresi ve Tamamlanan Yemek Kayıtları</h3>
+            <p class="text-xs text-slate-400">Hangi yemeğin hazırlandığı ve kaç dakika sürdüğü listelenir.</p>
+          </div>
+          <button onclick="exportHistoryCSV()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg text-emerald-300 transition">
+            CSV İndir
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 px-3">Fiş</th>
+                <th class="py-2.5 px-3">Yemek</th>
+                <th class="py-2.5 px-3">Porsiyon</th>
+                <th class="py-2.5 px-3">Standart</th>
+                <th class="py-2.5 px-3">Süre (Dk)</th>
+                <th class="py-2.5 px-3">Sapma</th>
+                <th class="py-2.5 px-3">Saat</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: STOK & DEPOLAMA -->
+    <section id="view-stock" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <h2 class="text-lg font-bold text-white mb-1">Satın Alınan Ürün / Stok Girişi</h2>
+          <p class="text-xs text-slate-400 mb-4">Satın alınan ürün miktarından başlayarak stok kaydı oluşturun veya mevcut stoğu artırın.</p>
+
+          <form onsubmit="addOrRestockItem(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Ürün Adı</label>
+              <input id="stockName" type="text" required placeholder="Örn: Zeytinyağı veya Somon Fileto" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Satın Alınan Miktar</label>
+                <input id="stockQty" type="number" step="0.1" min="0.1" required placeholder="Örn: 10" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Birim</label>
+                <select id="stockUnit" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="kg">kg</option>
+                  <option value="g">g</option>
+                  <option value="lt">lt</option>
+                  <option value="ml">ml</option>
+                  <option value="adet">adet</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Depolama Kategorisi</label>
+                <select id="stockStorage" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="Kuru Depo">Kuru Depo</option>
+                  <option value="Buzdolabı">Buzdolabı</option>
+                  <option value="Derin Dondurucu">Derin Dondurucu</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Düşük Stok Eşiği</label>
+                <input id="stockMin" type="number" step="0.1" min="0" required placeholder="Örn: 3" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm py-2.5 rounded-xl transition">
+              Stok Kaydet / Güncelle
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-lg font-bold text-white">Düşük Stok Uyarıları & Tedarik Taslağı</h2>
+                <p class="text-xs text-slate-400">Belirlenen seviyenin altına düşen ürünler listelenir.</p>
+              </div>
+              <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-200 transition">
+                Yazdır / PDF
+              </button>
+            </div>
+            <div id="procurementList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            Her ürünün hangi depolama alanında (Kuru Depo, Buzdolabı, Derin Dondurucu) saklanması gerektiği tabloda gösterilir.
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Stok Listesi ve Depolama Kategorileri</h3>
+            <p class="text-xs text-slate-400">Kategori seçerek Kuru Depo, Buzdolabı veya Derin Dondurucu ürünlerini inceleyebilirsiniz.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="storageFilters">
+            <button onclick="setStorageFilter('ALL')" data-filter="ALL" class="filter-btn bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg">Tümü</button>
+            <button onclick="setStorageFilter('Kuru Depo')" data-filter="Kuru Depo" class="filter-btn bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Kuru Depo</button>
+            <button onclick="setStorageFilter('Buzdolabı')" data-filter="Buzdolabı" class="filter-btn bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Buzdolabı</button>
+            <button onclick="setStorageFilter('Derin Dondurucu')" data-filter="Derin Dondurucu" class="filter-btn bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Derin Dondurucu</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 px-3">Malzeme</th>
+                <th class="py-2.5 px-3">Depolama Kategorisi</th>
+                <th class="py-2.5 px-3">Mevcut Stok</th>
+                <th class="py-2.5 px-3">Kritik Seviye</th>
+                <th class="py-2.5 px-3">Durum</th>
+                <th class="py-2.5 px-3">Hızlı Ekle</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: REÇETELER & GÖRSEL REHBER -->
+    <section id="view-recipes" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Reçeteler ve Yeni Mutfak Personeli Görsel Rehberi</h2>
+          <p class="text-xs text-slate-400">Malzemeler, miktarlar, hazırlık süresi ve yeni işe alınan personel için adım adım görsel/video rehberler.</p>
+        </div>
+        <button onclick="toggleNewRecipeModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl transition">
+          + Yeni Reçete Ekle
+        </button>
+      </div>
+
+      <div id="newRecipePanel" class="hidden bg-slate-900 border border-amber-500/40 rounded-2xl p-5">
+        <h3 class="text-base font-bold text-amber-400 mb-3">Yeni Yemek Reçetesi Oluştur</h3>
+        <form onsubmit="addNewRecipe(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Yemek Adı</label>
+            <input id="recName" type="text" required placeholder="Örn: Fırın Somon & Kuşkonmaz" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Hazırlık Süresi (Dakika)</label>
+            <input id="recPrepMin" type="number" min="1" required placeholder="15" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">İstasyon</label>
+            <input id="recStation" type="text" required placeholder="Sıcak İstasyon" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs text-slate-300 mb-1">Malzemeler ve Miktarları (Format: ÜrünAdı:Miktar, ...)</label>
+            <input id="recIngredients" type="text" required placeholder="Örn: Somon Fileto:0.22, Zeytinyağı:0.02, Tereyağı:0.02" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Görsel / Video Linki (Opsiyonel)</label>
+            <input id="recMediaUrl" type="url" placeholder="https://..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs text-slate-300 mb-1">Yeni Personel Adım Rehberi (Her satır bir adım)</label>
+            <textarea id="recSteps" rows="3" required placeholder="1. Malzemeleri gramajına göre tartın.&#10;2. Ön hazırlık ve pişirme adımlarını sırayla uygulayın.&#10;3. Sunum tabağına alıp servis edin." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+          </div>
+          <div class="md:col-span-3 flex justify-end gap-2">
+            <button type="button" onclick="toggleNewRecipeModal()" class="bg-slate-800 text-xs font-semibold px-4 py-2 rounded-xl">İptal</button>
+            <button type="submit" class="bg-amber-500 text-slate-950 text-xs font-extrabold px-5 py-2 rounded-xl">Reçeteyi Kaydet</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="recipesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- SEKME 4: MUTFAK YERLEŞİM PLANI -->
+    <section id="view-layout" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Mutfak Yerleşim Çizimi</h2>
+            <p class="text-xs text-slate-400">Depolama alanları, hazırlık ve pişirme hatları ile manuel sipariş/servis akış çizimi. Alanlara tıklayarak bilgi alabilirsiniz.</p>
+          </div>
+          <span class="text-xs bg-slate-800 text-amber-300 px-3 py-1 rounded-full font-semibold">Yerleşim Planı</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 bg-slate-950 border border-slate-800 rounded-2xl p-3 overflow-hidden">
+            <svg viewBox="0 0 800 440" class="w-full h-auto rounded-xl select-none">
+              <rect x="12" y="12" width="776" height="416" rx="14" fill="#0f172a" stroke="#334155" stroke-width="3" />
+              <text x="32" y="38" fill="#94a3b8" font-size="13" font-weight="bold">MUTFAK YERLEŞİM ÇİZİMİ</text>
+
+              <g class="cursor-pointer" onclick="selectZone('Kuru Depo')">
+                <rect x="32" y="56" width="185" height="115" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+                <text x="48" y="82" fill="#fbbf24" font-size="14" font-weight="bold">KURU DEPO</text>
+                <text x="48" y="103" fill="#cbd5e1" font-size="11">Kuru gıda & yağ stokları</text>
+                <text x="48" y="122" fill="#94a3b8" font-size="11">Raf & stok takibi</text>
+                <text x="48" y="152" fill="#38bdf8" font-size="11" font-weight="bold">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Buzdolabı')">
+                <rect x="32" y="185" width="185" height="105" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="2" />
+                <text x="48" y="211" fill="#7dd3fc" font-size="14" font-weight="bold">BUZDOLABI</text>
+                <text x="48" y="232" fill="#cbd5e1" font-size="11">Taze ürünler & soğuk stok</text>
+                <text x="48" y="248" fill="#cbd5e1" font-size="11">0–4°C saklama alanı</text>
+                <text x="48" y="274" fill="#38bdf8" font-size="11" font-weight="bold">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Derin Dondurucu')">
+                <rect x="32" y="304" width="185" height="105" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" />
+                <text x="48" y="330" fill="#a5b4fc" font-size="14" font-weight="bold">DERİN DONDURUCU</text>
+                <text x="48" y="351" fill="#cbd5e1" font-size="11">Dondurulmuş ürünler</text>
+                <text x="48" y="367" fill="#cbd5e1" font-size="11">-18°C saklama alanı</text>
+                <text x="48" y="393" fill="#a5b4fc" font-size="11" font-weight="bold">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Hazırlık Hattı')">
+                <rect x="255" y="65" width="235" height="130" rx="10" fill="#134e4a" stroke="#2dd4bf" stroke-width="2" />
+                <text x="273" y="92" fill="#5eead4" font-size="14" font-weight="bold">HAZIRLIK ALANI</text>
+                <text x="273" y="114" fill="#ccfbf1" font-size="11">Tartım, doğrama, porsiyonlama</text>
+                <text x="273" y="132" fill="#99f6e4" font-size="11">Görsel rehber uygulama alanı</text>
+                <text x="273" y="176" fill="#5eead4" font-size="11" font-weight="bold">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Pişirme Hattı')">
+                <rect x="255" y="220" width="235" height="130" rx="10" fill="#451a03" stroke="#fb923c" stroke-width="2" />
+                <text x="273" y="247" fill="#fdba74" font-size="14" font-weight="bold">PİŞİRME HATTI</text>
+                <text x="273" y="269" fill="#ffedd5" font-size="11">Yemek pişirme & süre takibi</text>
+                <text x="273" y="287" fill="#fed7aa" font-size="11">İstasyon üretimi</text>
+                <text x="273" y="331" fill="#fdba74" font-size="11" font-weight="bold">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Manuel Sipariş & Servis')">
+                <rect x="530" y="65" width="235" height="175" rx="10" fill="#3f3f46" stroke="#facc15" stroke-width="2" />
+                <text x="548" y="92" fill="#fde047" font-size="14" font-weight="bold">MANUEL SİPARİŞ & SERVİS</text>
+                <text x="548" y="115" fill="#f4f4f5" font-size="11">• Manuel sipariş giriş noktası</text>
+                <text x="548" y="135" fill="#f4f4f5" font-size="11">• Tamamlanan yemek çıkışı</text>
+                <text x="548" y="218" fill="#fde047" font-size="11" font-weight="bold">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Bulaşıkhane')">
+                <rect x="530" y="260" width="235" height="115" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                <text x="548" y="287" fill="#e2e8f0" font-size="14" font-weight="bold">BULAŞIKHANE</text>
+                <text x="548" y="309" fill="#cbd5e1" font-size="11">Ekipman temizlik ve dönüşü</text>
+                <text x="548" y="355" fill="#94a3b8" font-size="11" font-weight="bold">Detay için tıkla →</text>
+              </g>
+
+              <path d="M217 115 L252 115" stroke="#fbbf24" stroke-width="3" />
+              <path d="M217 240 L252 240" stroke="#38bdf8" stroke-width="3" />
+              <path d="M372 195 L372 217" stroke="#2dd4bf" stroke-width="3" />
+              <path d="M490 285 L527 175" stroke="#fde047" stroke-width="3" />
+            </svg>
+          </div>
+
+          <div id="zoneDetailCard" class="lg:col-span-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-bold uppercase text-amber-400">Seçili Alan Bilgisi</div>
+            <h3 id="zoneTitle" class="text-base font-bold text-white">Kuru Depo</h3>
+            <p id="zoneDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+            <div id="zoneItems" class="pt-2 border-t border-slate-800 text-xs text-slate-400"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 5: KULLANICI TESTİ (11 KİŞİ) -->
+    <section id="view-testing" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Kullanıcı Testi Sonuçları (10 Mutfak Çalışanı + 1 Depo Görevlisi)</h2>
+            <p class="text-xs text-slate-400">Pilot test katılımcılarının görüşleri ve yeni geri bildirim ekleme formu.</p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-right">
+            <div class="text-[11px] text-slate-400">Ortalama Puan</div>
+            <div id="testAvgScore" class="text-lg font-extrabold text-amber-400">0.00 / 5</div>
+          </div>
+        </div>
+
+        <form onsubmit="addTestFeedback(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="md:col-span-3">
+            <input id="testerRole" type="text" required placeholder="Katılımcı / Rol" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <select id="testerScore" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+              <option value="5">5 / 5 Puan</option>
+              <option value="4">4 / 5 Puan</option>
+              <option value="3">3 / 5 Puan</option>
+              <option value="2">2 / 5 Puan</option>
+            </select>
+          </div>
+          <div class="md:col-span-5">
+            <input id="testerComment" type="text" required placeholder="Görüş / öneri" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2 rounded-lg transition">
+              + Test Notu Ekle
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Katılımcı / Rol</th>
+                <th class="py-2.5 px-3">Puan</th>
+                <th class="py-2.5 px-3">Görüş & Öneri</th>
+              </tr>
+            </thead>
+            <tbody id="testTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'kitchen_management_program_v1';
+
+    const INITIAL_STATE = {
+      stock: [
+        { id: 1, name: 'Somon Fileto', storage: 'Buzdolabı', qty: 4.5, unit: 'kg', min: 2.0 },
+        { id: 2, name: 'Zeytinyağı', storage: 'Kuru Depo', qty: 2.4, unit: 'lt', min: 2.5 },
+        { id: 3, name: 'Tavuk Göğsü', storage: 'Buzdolabı', qty: 6.0, unit: 'kg', min: 3.0 },
+        { id: 4, name: 'Pirinç', storage: 'Kuru Depo', qty: 8.0, unit: 'kg', min: 4.0 },
+        { id: 5, name: 'Patates', storage: 'Kuru Depo', qty: 3.0, unit: 'kg', min: 4.0 },
+        { id: 6, name: 'Tereyağı', storage: 'Buzdolabı', qty: 1.8, unit: 'kg', min: 1.5 },
+        { id: 7, name: 'Dondurulmuş Karides', storage: 'Derin Dondurucu', qty: 2.2, unit: 'kg', min: 1.5 }
+      ],
+      recipes: [
+        {
+          id: 101,
+          name: 'Izgara Somon & Sebze',
+          station: 'Sıcak İstasyon',
+          prepMinutes: 14,
+          mediaUrl: '',
+          ingredients: [
+            { name: 'Somon Fileto', qty: 0.22, unit: 'kg' },
+            { name: 'Zeytinyağı', qty: 0.02, unit: 'lt' },
+            { name: 'Tereyağı', qty: 0.02, unit: 'kg' }
+          ],
+          steps: [
+            'Somon filetoyu 220 g olarak tartın ve kılçık kontrolü yapın.',
+            'Zeytinyağı, tuz ve karabiber ile hafifçe yağlayıp kızgın tavaya deri tarafı alta gelecek şekilde koyun.',
+            'Tereyağı ekleyip iç sıcaklığı ideal seviyeye gelene kadar pişirin ve tabaklayın.'
+          ]
+        },
+        {
+          id: 102,
+          name: 'Sote Tavuk & Pilav',
+          station: 'Sıcak İstasyon',
+          prepMinutes: 16,
+          mediaUrl: '',
+          ingredients: [
+            { name: 'Tavuk Göğsü', qty: 0.25, unit: 'kg' },
+            { name: 'Pirinç', qty: 0.12, unit: 'kg' },
+            { name: 'Tereyağı', qty: 0.03, unit: 'kg' }
+          ],
+          steps: [
+            'Tavuk göğsünü küp veya jülyen doğrayıp tartın.',
+            'Yıkanmış pirinci tereyağında kavurup sıcak su ile demlenmeye bırakın.',
+            'Tavukları yüksek ateşte soteleyip pilav ile birlikte servise hazırlayın.'
+          ]
+        },
+        {
+          id: 103,
+          name: 'Fırın Patates & Sarımsaklı Karides',
+          station: 'Fırın / Garnitür',
+          prepMinutes: 12,
+          mediaUrl: '',
+          ingredients: [
+            { name: 'Patates', qty: 0.25, unit: 'kg' },
+            { name: 'Dondurulmuş Karides', qty: 0.16, unit: 'kg' },
+            { name: 'Zeytinyağı', qty: 0.03, unit: 'lt' }
+          ],
+          steps: [
+            'Patatesleri dilimleyip zeytinyağı ile harmanlayın ve fırında kızartın.',
+            'Dondurulmuş karidesleri çözdürüp tavada kısa sürede soteleyin.',
+            'Patates yatağı üzerine karidesleri yerleştirip sıcak servis edin.'
+          ]
+        }
+      ],
+      activeOrders: [
+        {
+          id: 'F-101',
+          ref: 'Masa 2 (Manuel Fiş)',
+          recipeId: 101,
+          portions: 1,
+          elapsedSeconds: 310
+        }
+      ],
+      completedHistory: [
+        {
+          id: 'F-099',
+          ref: 'Masa 1',
+          recipeName: 'Sote Tavuk & Pilav',
+          portions: 2,
+          standardMin: 16,
+          actualMin: 15,
+          timeStr: '18:12'
+        }
+      ],
+      testFeedback: [
+        { role: '1. Mutfak Çalışanı (Sous Chef)', score: 5, comment: 'Sipariş tamamlanınca stoktan otomatik düşüm pratik.' },
+        { role: '2. Mutfak Çalışanı (Sıcak İstasyon)', score: 4, comment: 'Hazırlık süresi sayacı takibi kolaylaştırıyor.' },
+        { role: '3. Mutfak Çalışanı (Soğuk İstasyon)', score: 5, comment: 'Depolama kategorilerinin açık görünmesi faydalı.' },
+        { role: '4. Mutfak Çalışanı (Yeni Personel)', score: 5, comment: 'Adım adım tarif rehberi yeni başlayanlar için anlaşılır.' },
+        { role: '5. Mutfak Çalışanı (Yeni Personel)', score: 4, comment: 'Malzeme miktarlarının net yazması porsiyonlamada yardımcı.' },
+        { role: '6. Mutfak Çalışanı (Izgara)', score: 4, comment: 'Tek tuşla fiş tamamlama akışı hızlı.' },
+        { role: '7. Mutfak Çalışanı (Pastane/Hazırlık)', score: 5, comment: 'Yeni reçete ekleme alanı kolay kullanılıyor.' },
+        { role: '8. Mutfak Çalışanı (Hazırlık)', score: 4, comment: 'Mutfak yerleşim çizimi alanları net gösteriyor.' },
+        { role: '9. Mutfak Çalışanı (Vardiya)', score: 5, comment: 'Standart ve gerçekleşen hazırlık süresi karşılaştırması yararlı.' },
+        { role: '10. Mutfak Çalışanı (Genel Mutfak)', score: 4, comment: 'Manuel sipariş girişi ve CSV çıktısı düzenli.' },
+        { role: '11. Depo Görevlisi', score: 5, comment: 'Düşük stok uyarıları kritik ürünleri zamanında gösteriyor.' }
+      ]
+    };
+
+    let state = loadState();
+    let currentStorageFilter = 'ALL';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(INITIAL_STATE);
+        return { ...structuredClone(INITIAL_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(INITIAL_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetDemoData() {
+      state = structuredClone(INITIAL_STATE);
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tabName) {
+      ['kds', 'stock', 'recipes', 'layout', 'testing'].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tabName);
+        document.getElementById(`tab-${t}`).classList.toggle('text-slate-400', t !== tabName);
+      });
+    }
+
+    function applyRoleView() {
+      const role = document.getElementById('roleSelect').value;
+      if (role === 'STORAGE') switchTab('stock');
+      else if (role === 'NEWBIE') switchTab('recipes');
+      else if (role === 'LINE') switchTab('kds');
+    }
+
+    function checkRecipeAvailability(recipe, portions) {
+      const missing = [];
+      for (const ing of recipe.ingredients) {
+        const needed = ing.qty * portions;
+        const stockItem = state.stock.find((s) => s.name.toLowerCase() === ing.name.toLowerCase());
+        if (!stockItem || stockItem.qty < needed) {
+          const have = stockItem ? stockItem.qty : 0;
+          missing.push(`${ing.name}: gereken ${needed.toFixed(2)} ${ing.unit}, mevcut ${have.toFixed(2)} ${ing.unit}`);
+        }
+      }
+      return missing;
+    }
+
+    function renderOrderStockPreview() {
+      const recipeId = Number(document.getElementById('orderRecipeSelect').value);
+      const portions = Number(document.getElementById('orderQty').value);
+      const recipe = state.recipes.find((r) => r.id === recipeId);
+      const previewEl = document.getElementById('orderStockPreview');
+      if (!recipe) return;
+
+      const missing = checkRecipeAvailability(recipe, portions);
+      const ingSummary = recipe.ingredients
+        .map((i) => `${i.name} (${(i.qty * portions).toFixed(2)} ${i.unit})`)
+        .join(' • ');
+
+      if (missing.length > 0) {
+        previewEl.innerHTML = `
+          <div class="text-rose-400 font-bold">⚠ Yetersiz Stok Uyarısı: Fiş başlatılırsa eksik malzeme çıkabilir!</div>
+          <div class="text-rose-200 mt-1">${missing.join(' | ')}</div>
+        `;
+      } else {
+        previewEl.innerHTML = `
+          <div class="text-emerald-400 font-semibold">✓ Stok Yeterli • Standart Süre: ${recipe.prepMinutes} dk • İstasyon: ${recipe.station}</div>
+          <div class="text-slate-400 mt-1">Kullanılacak Malzemeler: ${ingSummary}</div>
+        `;
+      }
+    }
+
+    function createOrder(e) {
+      e.preventDefault();
+      const ref = document.getElementById('orderRef').value.trim();
+      const recipeId = Number(document.getElementById('orderRecipeSelect').value);
+      const portions = Number(document.getElementById('orderQty').value);
+      const recipe = state.recipes.find((r) => r.id === recipeId);
+      if (!recipe) return;
+
+      const missing = checkRecipeAvailability(recipe, portions);
+      if (missing.length > 0) {
+        const proceed = confirm(
+          'Depoda bazı malzemeler yetersiz görünüyor:\n- ' +
+          missing.join('\n- ') +
+          '\n\nYine de fişi mutfağa göndermek ister misiniz?'
+        );
+        if (!proceed) return;
+      }
+
+      const nextNum = 100 + state.activeOrders.length + state.completedHistory.length + 1;
+      state.activeOrders.push({
+        id: `F-${nextNum}`,
+        ref,
+        recipeId,
+        portions,
+        elapsedSeconds: 0
+      });
+
+      document.getElementById('orderRef').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function bumpOrder(orderId) {
+      const idx = state.activeOrders.findIndex((o) => o.id === orderId);
+      if (idx === -1) return;
+      const order = state.activeOrders[idx];
+      const recipe = state.recipes.find((r) => r.id === order.recipeId);
+
+      if (recipe) {
+        recipe.ingredients.forEach((ing) => {
+          const item = state.stock.find((s) => s.name.toLowerCase() === ing.name.toLowerCase());
+          if (item) {
+            item.qty = Math.max(0, Number((item.qty - ing.qty * order.portions).toFixed(3)));
+          }
+        });
+      }
+
+      const actualMin = Math.max(1, Math.round(order.elapsedSeconds / 60));
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+
+      state.completedHistory.unshift({
+        id: order.id,
+        ref: order.ref,
+        recipeName: recipe ? recipe.name : 'Bilinmeyen Tarif',
+        portions: order.portions,
+        standardMin: recipe ? recipe.prepMinutes : 10,
+        actualMin,
+        timeStr
+      });
+
+      state.activeOrders.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    function simulateFastForwardAll() {
+      state.activeOrders.forEach((o) => {
+        o.elapsedSeconds += 120;
+      });
+      saveState();
+      renderKDS();
+    }
+
+    function renderKDS() {
+      const grid = document.getElementById('kdsTicketsGrid');
+      if (state.activeOrders.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">
+            Şu anda aktif mutfak fişi yok. Yukarıdaki formdan manuel sipariş oluşturabilirsiniz.
+          </div>
+        `;
+      } else {
+        grid.innerHTML = state.activeOrders
+          .map((o) => {
+            const recipe = state.recipes.find((r) => r.id === o.recipeId) || {
+              name: 'Tarif',
+              station: 'Mutfak',
+              prepMinutes: 15,
+              ingredients: []
+            };
+            const targetSec = recipe.prepMinutes * 60;
+            let headerClass = 'bg-emerald-600 text-white';
+            if (o.elapsedSeconds >= targetSec) headerClass = 'kds-late text-white';
+            else if (o.elapsedSeconds >= targetSec * 0.75) headerClass = 'bg-amber-500 text-slate-950';
+
+            const mins = Math.floor(o.elapsedSeconds / 60);
+            const secs = o.elapsedSeconds % 60;
+            const timeFormatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            return `
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg">
+                <div>
+                  <div class="${headerClass} px-4 py-2.5 flex items-center justify-between font-bold text-sm">
+                    <span>${o.id} • ${o.ref}</span>
+                    <span>⏱ ${timeFormatted} / ${recipe.prepMinutes}dk</span>
+                  </div>
+                  <div class="p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <h4 class="font-bold text-base text-white">${recipe.name}</h4>
+                      <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">${o.portions}x Porsiyon</span>
+                    </div>
+                    <p class="text-xs text-slate-400">İstasyon: ${recipe.station}</p>
+                    <div class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1">
+                      <div class="text-[11px] text-slate-400 font-semibold">Stoktan Düşülecek Malzemeler:</div>
+                      ${recipe.ingredients
+                        .map((ing) => `<div>• ${ing.name}: <b>${(ing.qty * o.portions).toFixed(2)} ${ing.unit}</b></div>`)
+                        .join('')}
+                    </div>
+                  </div>
+                </div>
+                <div class="p-3 pt-0">
+                  <button onclick="bumpOrder('${o.id}')" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm py-3 rounded-xl transition">
+                    TAMAMLANDI — STOKTAN DÜŞ & SÜREYİ KAYDET
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const tbody = document.getElementById('historyTableBody');
+      tbody.innerHTML = state.completedHistory
+        .map((h) => {
+          const diff = h.actualMin - h.standardMin;
+          const diffText = diff > 0 ? `+${diff} dk (Geç)` : diff < 0 ? `${diff} dk (Hızlı)` : '0 dk (Tam)';
+          const diffColor = diff > 0 ? 'text-rose-400' : 'text-emerald-400';
+          return `
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-amber-300">${h.id} <span class="text-xs text-slate-400 font-normal">(${h.ref})</span></td>
+              <td class="py-2.5 px-3 text-white font-medium">${h.recipeName}</td>
+              <td class="py-2.5 px-3">${h.portions}x</td>
+              <td class="py-2.5 px-3 text-slate-400">${h.standardMin} dk</td>
+              <td class="py-2.5 px-3 font-semibold">${h.actualMin} dk</td>
+              <td class="py-2.5 px-3 font-semibold ${diffColor}">${diffText}</td>
+              <td class="py-2.5 px-3 text-slate-400">${h.timeStr}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function addOrRestockItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('stockName').value.trim();
+      const qty = Number(document.getElementById('stockQty').value);
+      const unit = document.getElementById('stockUnit').value;
+      const storage = document.getElementById('stockStorage').value;
+      const min = Number(document.getElementById('stockMin').value);
+
+      const existing = state.stock.find((s) => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.qty = Number((existing.qty + qty).toFixed(3));
+        existing.storage = storage;
+        existing.min = min;
+      } else {
+        state.stock.push({
+          id: Date.now(),
+          name,
+          storage,
+          qty,
+          unit,
+          min
+        });
+      }
+
+      e.target.reset();
+      saveState();
+      renderAll();
+    }
+
+    function quickAddStock(id, amount) {
+      const item = state.stock.find((s) => s.id === id);
+      if (!item) return;
+      item.qty = Number((item.qty + amount).toFixed(3));
+      saveState();
+      renderAll();
+    }
+
+    function setStorageFilter(filter) {
+      currentStorageFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'filter-btn bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg'
+          : 'filter-btn bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg';
+      });
+      renderStock();
+    }
+
+    function renderStock() {
+      const filtered =
+        currentStorageFilter === 'ALL'
+          ? state.stock
+          : state.stock.filter((s) => s.storage === currentStorageFilter);
+
+      const tbody = document.getElementById('stockTableBody');
+      tbody.innerHTML = filtered
+        .map((s) => {
+          const isLow = s.qty <= s.min;
+          const badgeClass =
+            s.storage === 'Buzdolabı'
+              ? 'bg-sky-500/20 text-sky-300 border-sky-500/30'
+              : s.storage === 'Derin Dondurucu'
+              ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30'
+              : 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+
+          return `
+            <tr class="${isLow ? 'bg-rose-950/35' : ''}">
+              <td class="py-2.5 px-3 font-bold text-white">${s.name}</td>
+              <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs border ${badgeClass}">${s.storage}</span></td>
+              <td class="py-2.5 px-3 font-extrabold ${isLow ? 'text-rose-400' : 'text-emerald-300'}">${s.qty.toFixed(2)} ${s.unit}</td>
+              <td class="py-2.5 px-3 text-slate-400">${s.min.toFixed(2)} ${s.unit}</td>
+              <td class="py-2.5 px-3">
+                ${
+                  isLow
+                    ? '<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-xs font-bold">DÜŞÜK STOK</span>'
+                    : '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-semibold">Yeterli</span>'
+                }
+              </td>
+              <td class="py-2.5 px-3">
+                <button onclick="quickAddStock(${s.id}, 2)" class="bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-2.5 py-1 rounded-lg text-amber-300">
+                  +2 ${s.unit}
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const lowItems = state.stock.filter((s) => s.qty <= s.min);
+      const procEl = document.getElementById('procurementList');
+      if (lowItems.length === 0) {
+        procEl.innerHTML = `<div class="text-xs text-emerald-400 bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-3">Tüm ürünlerin stoğu kritik seviyenin üzerinde.</div>`;
+      } else {
+        procEl.innerHTML = lowItems
+          .map((item) => {
+            const suggested = Math.max(2, Number((item.min * 2 - item.qty).toFixed(2)));
+            return `
+              <div class="flex items-center justify-between bg-slate-950 border border-rose-800/60 rounded-xl px-3.5 py-2.5 text-xs">
+                <div>
+                  <span class="font-bold text-white">${item.name}</span>
+                  <span class="text-slate-400 ml-2">(${item.storage})</span>
+                  <div class="text-rose-300 mt-0.5">Mevcut: ${item.qty.toFixed(2)} ${item.unit} • Eşik: ${item.min.toFixed(2)} ${item.unit}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-amber-300 font-bold">Sipariş Önerisi: +${suggested} ${item.unit}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function toggleNewRecipeModal() {
+      document.getElementById('newRecipePanel').classList.toggle('hidden');
+    }
+
+    function addNewRecipe(e) {
+      e.preventDefault();
+      const name = document.getElementById('recName').value.trim();
+      const prepMinutes = Number(document.getElementById('recPrepMin').value);
+      const station = document.getElementById('recStation').value.trim();
+      const rawIng = document.getElementById('recIngredients').value.trim();
+      const mediaUrl = document.getElementById('recMediaUrl').value.trim();
+      const steps = document
+        .getElementById('recSteps')
+        .value.split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const ingredients = rawIng
+        .split(',')
+        .map((part) => {
+          const [ingName, ingQty] = part.split(':').map((x) => x && x.trim());
+          const found = state.stock.find((s) => s.name.toLowerCase() === (ingName || '').toLowerCase());
+          return {
+            name: ingName || 'Malzeme',
+            qty: Number(ingQty) || 0.1,
+            unit: found ? found.unit : 'kg'
+          };
+        });
+
+      state.recipes.push({
+        id: Date.now(),
+        name,
+        station,
+        prepMinutes,
+        mediaUrl,
+        ingredients,
+        steps
+      });
+
+      e.target.reset();
+      toggleNewRecipeModal();
+      saveState();
+      renderAll();
+    }
+
+    function renderRecipes() {
+      const select = document.getElementById('orderRecipeSelect');
+      const prevVal = select.value;
+      select.innerHTML = state.recipes
+        .map((r) => `<option value="${r.id}">${r.name} (${r.prepMinutes} dk)</option>`)
+        .join('');
+      if (prevVal) select.value = prevVal;
+
+      const grid = document.getElementById('recipesGrid');
+      grid.innerHTML = state.recipes
+        .map((r) => {
+          const ingList = r.ingredients
+            .map((i) => {
+              const st = state.stock.find((s) => s.name.toLowerCase() === i.name.toLowerCase());
+              const loc = st ? st.storage : 'Depo';
+              return `<span class="inline-block bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-200">${i.name}: <b>${i.qty} ${i.unit}</b> <span class="text-slate-400">(${loc})</span></span>`;
+            })
+            .join(' ');
+
+          const stepsHtml = r.steps
+            .map(
+              (step, idx) => `
+              <li class="flex items-start gap-2.5 text-xs text-slate-300 bg-slate-950/70 border border-slate-800/80 rounded-xl p-2.5">
+                <span class="w-5 h-5 rounded-full bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                <span>${step}</span>
+              </li>
+            `
+            )
+            .join('');
+
+          const mediaHtml = r.mediaUrl
+            ? `<div class="mt-3"><a href="${r.mediaUrl}" target="_blank" rel="noopener noreferrer" class="text-xs text-sky-400 underline">Görsel / Video Rehber Bağlantısını Aç ↗</a></div>`
+            : `<div class="mt-3 bg-slate-950 border border-dashed border-slate-700 rounded-xl p-3 text-xs text-slate-400">Görsel Rehber Notu: Yeni başlayan personel her adımda malzeme miktarını ve hazırlık adımlarını kontrol etmelidir.</div>`;
+
+          return `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-white">${r.name}</h3>
+                  <p class="text-xs text-slate-400">${r.station}</p>
+                </div>
+                <span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold px-3 py-1 rounded-full">
+                  Hazırlık: ${r.prepMinutes} dk
+                </span>
+              </div>
+
+              <div>
+                <div class="text-xs font-semibold text-slate-300 mb-1.5">Malzemeler ve Saklama Alanları:</div>
+                <div class="flex flex-wrap gap-1.5">${ingList}</div>
+              </div>
+
+              <div>
+                <div class="text-xs font-semibold text-slate-300 mb-1.5">Yeni Personel Adım Rehberi:</div>
+                <ul class="space-y-1.5">${stepsHtml}</ul>
+              </div>
+
+              ${mediaHtml}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    const ZONE_INFO = {
+      'Kuru Depo': {
+        desc: 'Kuru gıda, yağ ve dayanıklı stokların tutulduğu depolama alanıdır.',
+        filter: 'Kuru Depo'
+      },
+      'Buzdolabı': {
+        desc: '0–4°C aralığında soğuk saklama gerektiren malzemelerin bulunduğu alandır.',
+        filter: 'Buzdolabı'
+      },
+      'Derin Dondurucu': {
+        desc: '-18°C derin dondurucu stoklarının tutulduğu soğuk depolama alanıdır.',
+        filter: 'Derin Dondurucu'
+      },
+      'Hazırlık Hattı': {
+        desc: 'Depodan alınan malzemelerin tartıldığı, doğrandığı ve reçete rehberine göre hazırlandığı bölümdür.',
+        filter: 'ALL'
+      },
+      'Pişirme Hattı': {
+        desc: 'Manuel fişlere göre yemeklerin pişirildiği ve hazırlık süresinin takip edildiği alandır.',
+        filter: 'ALL'
+      },
+      'Manuel Sipariş & Servis': {
+        desc: 'Siparişlerin mutfağa manuel olarak ulaştığı ve hazırlanan yemeklerin çıkışa verildiği noktadır.',
+        filter: 'ALL'
+      },
+      'Bulaşıkhane': {
+        desc: 'Kullanılan mutfak ekipmanlarının yıkandığı ve temizlendiği bölümdür.',
+        filter: 'ALL'
+      }
+    };
+
+    function selectZone(zoneName) {
+      const info = ZONE_INFO[zoneName];
+      if (!info) return;
+      document.getElementById('zoneTitle').textContent = zoneName;
+      document.getElementById('zoneDesc').textContent = info.desc;
+
+      const matching =
+        info.filter === 'ALL'
+          ? state.stock
+          : state.stock.filter((s) => s.storage === info.filter);
+
+      document.getElementById('zoneItems').innerHTML =
+        `<b class="text-slate-300">İlgili Stok Kalemleri (${matching.length}):</b> ` +
+        matching.map((m) => `${m.name} (${m.qty} ${m.unit})`).join(', ');
+    }
+
+    function renderTesting() {
+      const tbody = document.getElementById('testTableBody');
+      tbody.innerHTML = state.testFeedback
+        .map(
+          (item, i) => `
+          <tr>
+            <td class="py-2.5 px-3 text-slate-400">${i + 1}</td>
+            <td class="py-2.5 px-3 font-semibold text-white">${item.role}</td>
+            <td class="py-2.5 px-3 font-bold text-amber-400">${item.score} / 5</td>
+            <td class="py-2.5 px-3 text-slate-300">${item.comment}</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      const avg =
+        state.testFeedback.length > 0
+          ? (state.testFeedback.reduce((acc, x) => acc + Number(x.score), 0) / state.testFeedback.length).toFixed(2)
+          : '0.00';
+      document.getElementById('testAvgScore').textContent = `${avg} / 5`;
+    }
+
+    function addTestFeedback(e) {
+      e.preventDefault();
+      const role = document.getElementById('testerRole').value.trim();
+      const score = Number(document.getElementById('testerScore').value);
+      const comment = document.getElementById('testerComment').value.trim();
+      state.testFeedback.push({ role, score, comment });
+      e.target.reset();
+      saveState();
+      renderTesting();
+    }
+
+    function renderSummaryAndAlerts() {
+      document.getElementById('statActiveOrders').textContent = state.activeOrders.length;
+      document.getElementById('statCompletedCount').textContent = state.completedHistory.length;
+
+      const avgPrep =
+        state.completedHistory.length > 0
+          ? (
+              state.completedHistory.reduce((sum, item) => sum + item.actualMin, 0) /
+              state.completedHistory.length
+            ).toFixed(1)
+          : '0.0';
+      document.getElementById('statAvgPrep').textContent = `${avgPrep} dk`;
+
+      const lowItems = state.stock.filter((s) => s.qty <= s.min);
+      document.getElementById('statLowStock').textContent = lowItems.length;
+
+      const banner = document.getElementById('lowStockBanner');
+      if (lowItems.length > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('lowStockNames').textContent = lowItems
+          .map((i) => `${i.name} (${i.qty.toFixed(2)} / min ${i.min.toFixed(2)} ${i.unit} - ${i.storage})`)
+          .join(' • ');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function exportHistoryCSV() {
+      const headers = ['Fis', 'Siparis', 'Yemek', 'Porsiyon', 'Standart_Dk', 'Sure_Dk', 'Saat'];
+      const rows = state.completedHistory.map((h) => [
+        h.id,
+        `"${h.ref}"`,
+        `"${h.recipeName}"`,
+        h.portions,
+        h.standardMin,
+        h.actualMin,
+        h.timeStr
+      ]);
+      const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mutfak-hazirlik-suresi-kayitlari.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderRecipes();
+      renderOrderStockPreview();
+      renderKDS();
+      renderStock();
+      renderTesting();
+      renderSummaryAndAlerts();
+      selectZone('Kuru Depo');
+    }
+
+    setInterval(() => {
+      if (state.activeOrders.length > 0) {
+        state.activeOrders.forEach((o) => {
+          o.elapsedSeconds += 1;
+        });
+        saveState();
+        renderKDS();
+      }
+    }, 1000);
+
+    renderAll();
+  </script>
+</body>
+</html>
