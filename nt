@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pageTitle">Mutfak Yönetim Programı — Kitchen Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes pulse-urgent {
+      0%, 100% { background-color: rgba(220, 38, 38, 0.92); }
+      50% { background-color: rgba(153, 27, 27, 0.98); }
+    }
+    .kds-late {
+      animation: pulse-urgent 1.4s infinite;
+    }
+    .tab-btn.active {
+      border-bottom: 3px solid #f59e0b;
+      color: #fbbf24;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+  <!-- Üst Header -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-lg shadow">
+          KDS
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+            <span data-i18n="appTitle">Mutfak Yönetim Programı</span>
+            <span class="text-xs font-medium text-amber-400 ml-1" data-i18n="appBadge">Stok • Reçete • Hazırlık Süresi</span>
+          </h1>
+          <p class="text-xs text-slate-400" data-i18n="appSubtitle">Manuel Sipariş Akışı • Kuru Depo / Buzdolabı / Derin Dondurucu</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Dil Seçici (TR / EN) -->
+        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg p-0.5" role="group" aria-label="Language Switcher">
+          <button type="button" id="lang-tr" onclick="setLanguage('tr')" class="px-2.5 py-1 text-xs font-bold rounded-md bg-amber-500 text-slate-950 transition">
+            TR
+          </button>
+          <button type="button" id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 text-xs font-bold rounded-md text-slate-300 hover:text-white transition">
+            EN
+          </button>
+        </div>
+
+        <label class="text-xs text-slate-400 hidden sm:inline" data-i18n="roleLabel">Rol Görünümü:</label>
+        <select id="roleSelect" onchange="applyRoleView()" class="bg-slate-800 border border-slate-700 text-xs sm:text-sm rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-amber-400">
+          <option value="ALL" data-i18n="roleAll">Tüm İstasyonlar (Şef / Genel)</option>
+          <option value="LINE" data-i18n="roleLine">Hat / Mutfak Personeli</option>
+          <option value="STORAGE" data-i18n="roleStorage">Depo Görevlisi</option>
+          <option value="NEWBIE" data-i18n="roleNewbie">Yeni Personel (Rehber & Plan)</option>
+        </select>
+
+        <button onclick="resetDemoData()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg text-slate-200 transition" data-i18n="resetData">
+          Verileri Sıfırla
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasyon Sekmeleri -->
+    <nav class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 border-t border-slate-800/80">
+      <button onclick="switchTab('kds')" id="tab-kds" class="tab-btn active px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition" data-i18n="tabKds">
+        1. Manuel Sipariş & Hazırlık
+      </button>
+      <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white transition" data-i18n="tabStock">
+        2. Stok & Depolama
+      </button>
+      <button onclick="switchTab('recipes')" id="tab-recipes" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white transition" data-i18n="tabRecipes">
+        3. Reçeteler & Görsel Rehber
+      </button>
+      <button onclick="switchTab('layout')" id="tab-layout" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white transition" data-i18n="tabLayout">
+        4. Mutfak Yerleşim Planı
+      </button>
+      <button onclick="switchTab('testing')" id="tab-testing" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white transition" data-i18n="tabTesting">
+        5. Kullanıcı Testi (11 Kişi)
+      </button>
+    </nav>
+  </header>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Üst Özet Kartları -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400" data-i18n="statActiveLabel">Aktif Mutfak Fişi</div>
+        <div id="statActiveOrders" class="text-2xl font-extrabold text-amber-400 mt-1">0</div>
+        <div class="text-[11px] text-slate-500 mt-1" data-i18n="statActiveSub">Manuel gelen siparişler</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400" data-i18n="statCompletedLabel">Tamamlanan Yemek</div>
+        <div id="statCompletedCount" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
+        <div class="text-[11px] text-slate-500 mt-1" data-i18n="statCompletedSub">Stoktan otomatik düşüldü</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400" data-i18n="statAvgLabel">Ort. Hazırlık Süresi</div>
+        <div id="statAvgPrep" class="text-2xl font-extrabold text-sky-400 mt-1">0.0 dk</div>
+        <div class="text-[11px] text-slate-500 mt-1" data-i18n="statAvgSub">Tamamlanan porsiyon ort.</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400" data-i18n="statLowLabel">Düşük Stok Uyarısı</div>
+        <div id="statLowStock" class="text-2xl font-extrabold text-rose-400 mt-1">0</div>
+        <div class="text-[11px] text-slate-500 mt-1" data-i18n="statLowSub">Kritik seviye altı ürün</div>
+      </div>
+    </section>
+
+    <!-- Düşük Stok Uyarı Bandı -->
+    <div id="lowStockBanner" class="hidden bg-rose-950/80 border border-rose-700/80 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-xs font-bold uppercase" data-i18n="alertBadge">Uyarı</span>
+        <div>
+          <p class="text-sm font-semibold text-rose-100" data-i18n="alertTitle">Kritik Seviyenin Altına Düşen Ürünler Var!</p>
+          <p id="lowStockNames" class="text-xs text-rose-300"></p>
+        </div>
+      </div>
+      <button onclick="switchTab('stock')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition" data-i18n="alertCta">
+        Depo & Tedarik Listesine Git →
+      </button>
+    </div>
+
+    <!-- SEKME 1: MANUEL SİPARİŞ & HAZIRLIK SÜRESİ -->
+    <section id="view-kds" class="space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white" data-i18n="orderFormTitle">Manuel Sipariş Girişi (Adisyon / Fiş Oluştur)</h2>
+            <p class="text-xs text-slate-400" data-i18n="orderFormDesc">Siparişler mutfağa manuel iletilir; hangi yemeğin hazırlandığı ve kaç dakika sürdüğü kayıt altına alınır.</p>
+          </div>
+          <button onclick="simulateFastForwardAll()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-lg text-amber-300 transition" data-i18n="fastForward">
+            ⏱ Aktif Fişleri +2 dk İleri Sar (Test)
+          </button>
+        </div>
+
+        <form onsubmit="createOrder(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="orderRefLabel">Masa / Fiş Notu</label>
+            <input id="orderRef" type="text" required data-i18n-placeholder="orderRefPlaceholder" placeholder="Örn: Masa 4 - Manuel Fiş" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div class="md:col-span-4">
+            <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="orderRecipeLabel">Yemek Reçetesi</label>
+            <select id="orderRecipeSelect" onchange="renderOrderStockPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="orderQtyLabel">Porsiyon</label>
+            <select id="orderQty" onchange="renderOrderStockPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+              <option value="1" data-i18n="qty1">1 Porsiyon (1x)</option>
+              <option value="2" data-i18n="qty2">2 Porsiyon (2x)</option>
+              <option value="3" data-i18n="qty3">3 Porsiyon (3x)</option>
+              <option value="4" data-i18n="qty4">4 Porsiyon (4x)</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm py-2.5 px-4 rounded-xl shadow transition" data-i18n="sendTicket">
+              + Fişi Mutfağa Gönder
+            </button>
+          </div>
+        </form>
+
+        <div id="orderStockPreview" class="mt-4 bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs"></div>
+      </div>
+
+      <div>
+        <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+          <span data-i18n="kdsTitle">Aktif Mutfak Fişleri</span>
+          <span class="text-xs font-normal text-slate-400" data-i18n="kdsHint">• Tamamlandığında hazırlık süresi kaydedilir ve malzemeler stoktan düşülür</span>
+        </h3>
+        <div id="kdsTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-white" data-i18n="historyTitle">Hazırlık Süresi ve Tamamlanan Yemek Kayıtları</h3>
+            <p class="text-xs text-slate-400" data-i18n="historyDesc">Hangi yemeğin hazırlandığı ve kaç dakika sürdüğü listelenir.</p>
+          </div>
+          <button onclick="exportHistoryCSV()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg text-emerald-300 transition" data-i18n="downloadCsv">
+            CSV İndir
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 px-3" data-i18n="colTicket">Fiş</th>
+                <th class="py-2.5 px-3" data-i18n="colDish">Yemek</th>
+                <th class="py-2.5 px-3" data-i18n="colPortions">Porsiyon</th>
+                <th class="py-2.5 px-3" data-i18n="colStandard">Standart</th>
+                <th class="py-2.5 px-3" data-i18n="colActual">Süre (Dk)</th>
+                <th class="py-2.5 px-3" data-i18n="colVariance">Sapma</th>
+                <th class="py-2.5 px-3" data-i18n="colTime">Saat</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: STOK & DEPOLAMA -->
+    <section id="view-stock" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <h2 class="text-lg font-bold text-white mb-1" data-i18n="stockFormTitle">Satın Alınan Ürün / Stok Girişi</h2>
+          <p class="text-xs text-slate-400 mb-4" data-i18n="stockFormDesc">Satın alınan ürün miktarından başlayarak stok kaydı oluşturun veya mevcut stoğu artırın.</p>
+
+          <form onsubmit="addOrRestockItem(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="stockNameLabel">Ürün Adı</label>
+              <input id="stockName" type="text" required data-i18n-placeholder="stockNamePlaceholder" placeholder="Örn: Zeytinyağı veya Somon Fileto" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="stockQtyLabel">Satın Alınan Miktar</label>
+                <input id="stockQty" type="number" step="0.1" min="0.1" required placeholder="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="stockUnitLabel">Birim</label>
+                <select id="stockUnit" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="kg">kg</option>
+                  <option value="g">g</option>
+                  <option value="lt">lt</option>
+                  <option value="ml">ml</option>
+                  <option value="adet" data-i18n="unitPcs">adet</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="stockStorageLabel">Depolama Kategorisi</label>
+                <select id="stockStorage" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="Kuru Depo" data-i18n="storageDry">Kuru Depo</option>
+                  <option value="Buzdolabı" data-i18n="storageFridge">Buzdolabı</option>
+                  <option value="Derin Dondurucu" data-i18n="storageFreezer">Derin Dondurucu</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="stockMinLabel">Düşük Stok Eşiği</label>
+                <input id="stockMin" type="number" step="0.1" min="0" required placeholder="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm py-2.5 rounded-xl transition" data-i18n="saveStock">
+              Stok Kaydet / Güncelle
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-lg font-bold text-white" data-i18n="procTitle">Düşük Stok Uyarıları & Tedarik Taslağı</h2>
+                <p class="text-xs text-slate-400" data-i18n="procDesc">Belirlenen seviyenin altına düşen ürünler listelenir.</p>
+              </div>
+              <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-200 transition" data-i18n="printPdf">
+                Yazdır / PDF
+              </button>
+            </div>
+            <div id="procurementList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400" data-i18n="procTip">
+            Her ürünün hangi depolama alanında (Kuru Depo, Buzdolabı, Derin Dondurucu) saklanması gerektiği tabloda gösterilir.
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white" data-i18n="invTitle">Stok Listesi ve Depolama Kategorileri</h3>
+            <p class="text-xs text-slate-400" data-i18n="invDesc">Kategori seçerek Kuru Depo, Buzdolabı veya Derin Dondurucu ürünlerini inceleyebilirsiniz.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="storageFilters">
+            <button onclick="setStorageFilter('ALL')" data-filter="ALL" class="filter-btn bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg" data-i18n="filterAll">Tümü</button>
+            <button onclick="setStorageFilter('Kuru Depo')" data-filter="Kuru Depo" class="filter-btn bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg" data-i18n="storageDry">Kuru Depo</button>
+            <button onclick="setStorageFilter('Buzdolabı')" data-filter="Buzdolabı" class="filter-btn bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg" data-i18n="storageFridge">Buzdolabı</button>
+            <button onclick="setStorageFilter('Derin Dondurucu')" data-filter="Derin Dondurucu" class="filter-btn bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg" data-i18n="storageFreezer">Derin Dondurucu</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 px-3" data-i18n="colIngredient">Malzeme</th>
+                <th class="py-2.5 px-3" data-i18n="colZone">Depolama Kategorisi</th>
+                <th class="py-2.5 px-3" data-i18n="colCurrent">Mevcut Stok</th>
+                <th class="py-2.5 px-3" data-i18n="colPar">Kritik Seviye</th>
+                <th class="py-2.5 px-3" data-i18n="colStatus">Durum</th>
+                <th class="py-2.5 px-3" data-i18n="colQuickAdd">Hızlı Ekle</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: REÇETELER & GÖRSEL REHBER -->
+    <section id="view-recipes" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white" data-i18n="recipesTitle">Reçeteler ve Yeni Mutfak Personeli Görsel Rehberi</h2>
+          <p class="text-xs text-slate-400" data-i18n="recipesDesc">Malzemeler, miktarlar, hazırlık süresi ve yeni işe alınan personel için adım adım görsel/video rehberler.</p>
+        </div>
+        <button onclick="toggleNewRecipeModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl transition" data-i18n="addRecipeBtn">
+          + Yeni Reçete Ekle
+        </button>
+      </div>
+
+      <div id="newRecipePanel" class="hidden bg-slate-900 border border-amber-500/40 rounded-2xl p-5">
+        <h3 class="text-base font-bold text-amber-400 mb-3" data-i18n="newRecipeTitle">Yeni Yemek Reçetesi Oluştur</h3>
+        <form onsubmit="addNewRecipe(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1" data-i18n="recNameLabel">Yemek Adı</label>
+            <input id="recName" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1" data-i18n="recPrepLabel">Hazırlık Süresi (Dakika)</label>
+            <input id="recPrepMin" type="number" min="1" required placeholder="15" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1" data-i18n="recStationLabel">İstasyon</label>
+            <input id="recStation" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs text-slate-300 mb-1" data-i18n="recIngLabel">Malzemeler ve Miktarları (Format: ÜrünAdı:Miktar, ...)</label>
+            <input id="recIngredients" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1" data-i18n="recMediaLabel">Görsel / Video Linki (Opsiyonel)</label>
+            <input id="recMediaUrl" type="url" placeholder="https://..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs text-slate-300 mb-1" data-i18n="recStepsLabel">Yeni Personel Adım Rehberi (Her satır bir adım)</label>
+            <textarea id="recSteps" rows="3" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+          </div>
+          <div class="md:col-span-3 flex justify-end gap-2">
+            <button type="button" onclick="toggleNewRecipeModal()" class="bg-slate-800 text-xs font-semibold px-4 py-2 rounded-xl" data-i18n="cancel">İptal</button>
+            <button type="submit" class="bg-amber-500 text-slate-950 text-xs font-extrabold px-5 py-2 rounded-xl" data-i18n="saveRecipe">Reçeteyi Kaydet</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="recipesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- SEKME 4: MUTFAK YERLEŞİM PLANI -->
+    <section id="view-layout" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white" data-i18n="layoutTitle">Mutfak Yerleşim Çizimi</h2>
+            <p class="text-xs text-slate-400" data-i18n="layoutDesc">Depolama alanları, hazırlık ve pişirme hatları ile manuel sipariş/servis akış çizimi. Alanlara tıklayarak bilgi alabilirsiniz.</p>
+          </div>
+          <span class="text-xs bg-slate-800 text-amber-300 px-3 py-1 rounded-full font-semibold" data-i18n="layoutBadge">Yerleşim Planı</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 bg-slate-950 border border-slate-800 rounded-2xl p-3 overflow-hidden">
+            <svg viewBox="0 0 800 440" class="w-full h-auto rounded-xl select-none">
+              <rect x="12" y="12" width="776" height="416" rx="14" fill="#0f172a" stroke="#334155" stroke-width="3" />
+              <text x="32" y="38" fill="#94a3b8" font-size="13" font-weight="bold" data-i18n="svgHeader">MUTFAK YERLEŞİM ÇİZİMİ</text>
+
+              <g class="cursor-pointer" onclick="selectZone('Kuru Depo')">
+                <rect x="32" y="56" width="185" height="115" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+                <text x="48" y="82" fill="#fbbf24" font-size="14" font-weight="bold" data-i18n="svgDryTitle">KURU DEPO</text>
+                <text x="48" y="103" fill="#cbd5e1" font-size="11" data-i18n="svgDrySub1">Kuru gıda & yağ stokları</text>
+                <text x="48" y="122" fill="#94a3b8" font-size="11" data-i18n="svgDrySub2">Raf & stok takibi</text>
+                <text x="48" y="152" fill="#38bdf8" font-size="11" font-weight="bold" data-i18n="svgClick">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Buzdolabı')">
+                <rect x="32" y="185" width="185" height="105" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="2" />
+                <text x="48" y="211" fill="#7dd3fc" font-size="14" font-weight="bold" data-i18n="svgFridgeTitle">BUZDOLABI</text>
+                <text x="48" y="232" fill="#cbd5e1" font-size="11" data-i18n="svgFridgeSub1">Taze ürünler & soğuk stok</text>
+                <text x="48" y="248" fill="#cbd5e1" font-size="11" data-i18n="svgFridgeSub2">0–4°C saklama alanı</text>
+                <text x="48" y="274" fill="#38bdf8" font-size="11" font-weight="bold" data-i18n="svgClick">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Derin Dondurucu')">
+                <rect x="32" y="304" width="185" height="105" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" />
+                <text x="48" y="330" fill="#a5b4fc" font-size="14" font-weight="bold" data-i18n="svgFreezerTitle">DERİN DONDURUCU</text>
+                <text x="48" y="351" fill="#cbd5e1" font-size="11" data-i18n="svgFreezerSub1">Dondurulmuş ürünler</text>
+                <text x="48" y="367" fill="#cbd5e1" font-size="11" data-i18n="svgFreezerSub2">-18°C saklama alanı</text>
+                <text x="48" y="393" fill="#a5b4fc" font-size="11" font-weight="bold" data-i18n="svgClick">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Hazırlık Hattı')">
+                <rect x="255" y="65" width="235" height="130" rx="10" fill="#134e4a" stroke="#2dd4bf" stroke-width="2" />
+                <text x="273" y="92" fill="#5eead4" font-size="14" font-weight="bold" data-i18n="svgPrepTitle">HAZIRLIK ALANI</text>
+                <text x="273" y="114" fill="#ccfbf1" font-size="11" data-i18n="svgPrepSub1">Tartım, doğrama, porsiyonlama</text>
+                <text x="273" y="132" fill="#99f6e4" font-size="11" data-i18n="svgPrepSub2">Görsel rehber uygulama alanı</text>
+                <text x="273" y="176" fill="#5eead4" font-size="11" font-weight="bold" data-i18n="svgClick">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Pişirme Hattı')">
+                <rect x="255" y="220" width="235" height="130" rx="10" fill="#451a03" stroke="#fb923c" stroke-width="2" />
+                <text x="273" y="247" fill="#fdba74" font-size="14" font-weight="bold" data-i18n="svgCookTitle">PİŞİRME HATTI</text>
+                <text x="273" y="269" fill="#ffedd5" font-size="11" data-i18n="svgCookSub1">Yemek pişirme & süre takibi</text>
+                <text x="273" y="287" fill="#fed7aa" font-size="11" data-i18n="svgCookSub2">İstasyon üretimi</text>
+                <text x="273" y="331" fill="#fdba74" font-size="11" font-weight="bold" data-i18n="svgClick">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Manuel Sipariş & Servis')">
+                <rect x="530" y="65" width="235" height="175" rx="10" fill="#3f3f46" stroke="#facc15" stroke-width="2" />
+                <text x="548" y="92" fill="#fde047" font-size="14" font-weight="bold" data-i18n="svgServiceTitle">MANUEL SİPARİŞ & SERVİS</text>
+                <text x="548" y="115" fill="#f4f4f5" font-size="11" data-i18n="svgServiceSub1">• Manuel sipariş giriş noktası</text>
+                <text x="548" y="135" fill="#f4f4f5" font-size="11" data-i18n="svgServiceSub2">• Tamamlanan yemek çıkışı</text>
+                <text x="548" y="218" fill="#fde047" font-size="11" font-weight="bold" data-i18n="svgClick">Detay için tıkla →</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="selectZone('Bulaşıkhane')">
+                <rect x="530" y="260" width="235" height="115" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                <text x="548" y="287" fill="#e2e8f0" font-size="14" font-weight="bold" data-i18n="svgDishTitle">BULAŞIKHANE</text>
+                <text x="548" y="309" fill="#cbd5e1" font-size="11" data-i18n="svgDishSub1">Ekipman temizlik ve dönüşü</text>
+                <text x="548" y="355" fill="#94a3b8" font-size="11" font-weight="bold" data-i18n="svgClick">Detay için tıkla →</text>
+              </g>
+
+              <path d="M217 115 L252 115" stroke="#fbbf24" stroke-width="3" />
+              <path d="M217 240 L252 240" stroke="#38bdf8" stroke-width="3" />
+              <path d="M372 195 L372 217" stroke="#2dd4bf" stroke-width="3" />
+              <path d="M490 285 L527 175" stroke="#fde047" stroke-width="3" />
+            </svg>
+          </div>
+
+          <div id="zoneDetailCard" class="lg:col-span-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-bold uppercase text-amber-400" data-i18n="zoneCardLabel">Seçili Alan Bilgisi</div>
+            <h3 id="zoneTitle" class="text-base font-bold text-white">Kuru Depo</h3>
+            <p id="zoneDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+            <div id="zoneItems" class="pt-2 border-t border-slate-800 text-xs text-slate-400"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 5: KULLANICI TESTİ (11 KİŞİ) -->
+    <section id="view-testing" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white" data-i18n="testTitle">Kullanıcı Testi Sonuçları (10 Mutfak Çalışanı + 1 Depo Görevlisi)</h2>
+            <p class="text-xs text-slate-400" data-i18n="testDesc">Pilot test katılımcılarının görüşleri ve yeni geri bildirim ekleme formu.</p>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-right">
+            <div class="text-[11px] text-slate-400" data-i18n="testAvgLabel">Ortalama Puan</div>
+            <div id="testAvgScore" class="text-lg font-extrabold text-amber-400">0.00 / 5</div>
+          </div>
+        </div>
+
+        <form onsubmit="addTestFeedback(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="md:col-span-3">
+            <input id="testerRole" type="text" required data-i18n-placeholder="testerRolePlaceholder" placeholder="Katılımcı / Rol" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <select id="testerScore" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+              <option value="5">5 / 5</option>
+              <option value="4">4 / 5</option>
+              <option value="3">3 / 5</option>
+              <option value="2">2 / 5</option>
+            </select>
+          </div>
+          <div class="md:col-span-5">
+            <input id="testerComment" type="text" required data-i18n-placeholder="testerCommentPlaceholder" placeholder="Görüş / öneri" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2 rounded-lg transition" data-i18n="addTestBtn">
+              + Test Notu Ekle
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3" data-i18n="colRole">Katılımcı / Rol</th>
+                <th class="py-2.5 px-3" data-i18n="colScore
