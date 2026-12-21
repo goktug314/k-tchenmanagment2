@@ -56,291 +56,114 @@
       transform: scale(1.06);
       transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .gate-curtain.active { opacity: 1; transform: scale(1); pointer-events: all; }
 
-    .gate-curtain.active {
-      opacity: 1;
-      transform: scale(1);
-      pointer-events: all;
-    }
-
-    .curtain-badge {
-      text-align: center;
-      color: #fffdf9;
-      letter-spacing: 0.08em;
-      transform: translateY(10px);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .gate-curtain.active .curtain-badge {
-      transform: translateY(0);
-    }
-
+    .curtain-badge { text-align: center; color: #fffdf9; letter-spacing: 0.08em; }
     .curtain-ring {
-      width: 74px;
-      height: 74px;
-      margin: 0 auto 14px;
-      border-radius: 22px;
-      background: rgba(255, 253, 249, 0.14);
-      border: 1px solid rgba(255, 253, 249, 0.35);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1.25rem;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 22px;
+      background: rgba(255, 253, 249, 0.14); border: 1px solid rgba(255, 253, 249, 0.35);
+      display: grid; place-items: center; font-weight: 800; font-size: 1.25rem;
     }
 
-    /* LOGIN SCREEN */
+    /* LOGIN */
     .login-screen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
       background:
         radial-gradient(circle at 18% 15%, rgba(180, 83, 42, 0.16), transparent 42%),
         radial-gradient(circle at 85% 85%, rgba(63, 107, 78, 0.14), transparent 45%),
         var(--bg);
       transition: opacity 0.38s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    .login-screen.leaving {
-      opacity: 0;
-      transform: translateY(-22px) scale(0.97);
-      pointer-events: none;
-    }
+    .login-screen.leaving { opacity: 0; transform: translateY(-22px) scale(0.97); pointer-events: none; }
 
     .login-card {
-      width: 100%;
-      max-width: 430px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 30px;
-      box-shadow: 0 22px 54px rgba(35, 28, 24, 0.13);
-      animation: cardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      width: 100%; max-width: 430px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 30px; box-shadow: 0 22px 54px rgba(35, 28, 24, 0.13);
     }
-
-    @keyframes cardEnter {
-      from { opacity: 0; transform: translateY(18px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .login-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
+    .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
     .login-brand h1 { margin: 0; font-size: 1.25rem; }
     .login-brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
-
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
     .field input, .field select { width: 100%; }
-
     .login-error {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid var(--danger);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      margin-bottom: 14px;
-      display: none;
+      background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger);
+      border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; margin-bottom: 14px; display: none;
     }
-    .login-error.show { display: block; animation: shake 0.28s ease; }
+    .login-error.show { display: block; }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
-    .app-shell {
-      display: none;
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.45s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .app-shell { display: none; opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.52s ease; }
     .app-shell.unlocked { display: block; }
     .app-shell.entered { opacity: 1; transform: translateY(0); }
 
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: var(--shadow);
-    }
-
-    .topbar {
-      max-width: 1340px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; box-shadow: var(--shadow); }
+    .topbar { max-width: 1380px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-badge {
-      background: var(--primary);
-      color: var(--primary-ink);
-      font-weight: 700;
-      padding: 8px 12px;
-      border-radius: 10px;
-      letter-spacing: 0.04em;
-    }
+    .brand-badge { background: var(--primary); color: var(--primary-ink); font-weight: 700; padding: 8px 12px; border-radius: 10px; }
     .brand h1 { margin: 0; font-size: 1.15rem; }
     .brand p { margin: 0; font-size: 0.85rem; color: var(--muted); }
-
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .role-pill { background: var(--chip-bg); color: var(--chip-text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
 
-    .role-pill {
-      background: var(--chip-bg);
-      color: var(--chip-text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    button, select, input {
-      font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      background: var(--surface);
-      color: var(--text);
-    }
-
+    button, select, input { font: inherit; border-radius: 8px; border: 1px solid var(--border); padding: 8px 12px; background: var(--surface); color: var(--text); }
     button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
     button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
     button.primary:hover { background: var(--primary-hover); }
     button.ghost { background: var(--surface-2); }
+    button.active-toggle { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    .tabs {
-      max-width: 1340px;
-      margin: 0 auto;
-      padding: 0 20px 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      background: var(--surface-2);
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-    }
+    .tabs { max-width: 1380px; margin: 0 auto; padding: 0 20px 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn { background: var(--surface-2); border: 1px solid transparent; color: var(--muted); padding: 8px 14px; border-radius: 999px; font-size: 0.9rem; }
     .tab-btn.active { background: var(--primary); color: var(--primary-ink); }
 
-    main { max-width: 1340px; margin: 24px auto; padding: 0 20px 56px; }
+    main { max-width: 1380px; margin: 24px auto; padding: 0 20px 56px; }
     .panel { display: none; }
-    .panel.active { display: block; animation: panelFade 0.25s ease; }
+    .panel.active { display: block; }
 
-    @keyframes panelFade {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card, .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card, .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
     .card { margin-bottom: 20px; }
     .stat-label { font-size: 0.85rem; color: var(--muted); }
     .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
-
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
-    .tickets-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-    }
-
-    .ticket {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--warn);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
+    .tickets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; margin-top: 12px; }
+    .ticket { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--warn); border-radius: var(--radius); padding: 14px; }
     .ticket.cooking { border-top-color: var(--primary); }
-    .ticket.ready { border-top-color: var(--accent); }
-
-    .plating-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 14px 0 18px;
-      padding: 12px;
-      background: var(--surface-2);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
+    .ticket.breach {
+      border-color: var(--danger);
+      border-top: 5px solid var(--danger);
+      background: #fff7f6;
+      animation: slaPulse 1.15s infinite alternate;
+    }
+    @keyframes slaPulse {
+      from { box-shadow: 0 0 0 0 rgba(184, 58, 45, 0.25); }
+      to { box-shadow: 0 0 0 6px rgba(184, 58, 45, 0); }
     }
 
-    .plating-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 16px;
-    }
-
-    .dish-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: var(--shadow);
-    }
-
+    .plating-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 14px 0 18px; padding: 12px; background: var(--surface-2); border-radius: var(--radius); border: 1px solid var(--border); }
+    .plating-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    .dish-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
     .dish-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .dish-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; color: var(--muted); }
     .meta-pill { background: var(--surface-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; }
-
     .layers { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; }
     .layers div { margin: 4px 0; }
     .layers strong { color: var(--primary); }
-
     .bom-list { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; }
     .bom-item { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); }
     .bom-item.missing { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); font-weight: 600; }
-
     .allergens { display: flex; flex-wrap: wrap; gap: 6px; }
     .allergen { font-size: 0.74rem; padding: 2px 7px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-weight: 600; }
-
     .dish-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr.exp-soon { background: #fff9ee; }
+    tr.exp-past { background: #fff2f0; }
 
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
     .badge.ok { background: var(--accent-soft); color: var(--accent); }
     .badge.low { background: var(--warn-soft); color: var(--warn); }
     .badge.crit { background: var(--danger-soft); color: var(--danger); }
@@ -348,71 +171,16 @@
     .badge.fridge { background: var(--accent-soft); color: var(--accent); }
     .badge.freezer { background: var(--freezer-soft); color: var(--freezer); }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(35, 28, 24, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 60;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(35, 28, 24, 0.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      max-width: 760px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-    }
-
-    .plate-diagram {
-      width: 190px;
-      height: 190px;
-      margin: 12px auto;
-      border-radius: 50%;
-      border: 8px solid var(--border);
-      background: radial-gradient(circle, var(--surface) 58%, var(--surface-2) 100%);
-      position: relative;
-      box-shadow: inset 0 0 0 2px var(--primary);
-    }
-
-    .plate-dot {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; }
+    .plate-diagram { width: 190px; height: 190px; margin: 12px auto; border-radius: 50%; border: 8px solid var(--border); background: radial-gradient(circle, var(--surface) 58%, var(--surface-2) 100%); position: relative; box-shadow: inset 0 0 0 2px var(--primary); }
+    .plate-dot { position: absolute; transform: translate(-50%, -50%); background: var(--primary); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
     .plate-dot.sec { background: var(--accent); }
     .plate-dot.warn { background: var(--warn); }
-
     .checklist label { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--border); cursor: pointer; }
 
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--text);
-      color: var(--surface);
-      padding: 10px 16px;
-      border-radius: 10px;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: all 0.2s ease;
-      pointer-events: none;
-      z-index: 80;
-    }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--text); color: var(--surface); padding: 10px 16px; border-radius: 10px; opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none; z-index: 80; }
     .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
@@ -439,9 +207,9 @@
       <div class="field">
         <label for="login-role">Role</label>
         <select id="login-role">
-          <option value="chef">Chef (KDS, Plating, Stock, Recipes, Test)</option>
-          <option value="storekeeper">Storekeeper (Stock &amp; Storage Only)</option>
-          <option value="line">Line Staff (KDS, Plating, Recipes)</option>
+          <option value="chef">Chef (KDS, Plating, Stock, Recipes, Waste, Test)</option>
+          <option value="storekeeper">Storekeeper (Stock &amp; Storage, Waste)</option>
+          <option value="line">Line Staff (KDS, Plating, Recipes, Waste)</option>
         </select>
       </div>
 
@@ -451,7 +219,6 @@
       </div>
 
       <div class="login-error" id="login-error">Invalid password for the selected role.</div>
-
       <button class="primary" type="submit" style="width:100%">Sign In</button>
     </form>
   </section>
@@ -464,12 +231,13 @@
           <div class="brand-badge">KDS</div>
           <div>
             <h1>Kitchen Management System</h1>
-            <p>13 Plating Items • Auto Stock Deduction • KDS</p>
+            <p>13 Plating Items • FIFO/Lot • SLA Alarm • Waste Log</p>
           </div>
         </div>
 
         <div class="controls">
           <span class="role-pill" id="active-role-badge">Chef</span>
+          <button id="btn-sla-sound" class="active-toggle" onclick="toggleSlaSound()">SLA Sound: ON</button>
           <button class="ghost" onclick="logout()">Switch Role / Lock</button>
           <button class="ghost" onclick="resetDemo()">Reset</button>
         </div>
@@ -478,18 +246,20 @@
       <nav class="tabs" id="tabs-nav">
         <button class="tab-btn active" data-tab="kds" onclick="switchTab('kds')">1. Orders &amp; KDS</button>
         <button class="tab-btn" data-tab="plating" onclick="switchTab('plating')">2. Plating (13)</button>
-        <button class="tab-btn" data-tab="storage" onclick="switchTab('storage')">3. Stock &amp; Storage</button>
+        <button class="tab-btn" data-tab="storage" onclick="switchTab('storage')">3. Stock &amp; FIFO</button>
         <button class="tab-btn" data-tab="recipes" onclick="switchTab('recipes')">4. Recipes</button>
-        <button class="tab-btn" data-tab="test" onclick="switchTab('test')">5. Test (11 Staff)</button>
+        <button class="tab-btn" data-tab="waste" onclick="switchTab('waste')">5. Waste Log</button>
+        <button class="tab-btn" data-tab="test" onclick="switchTab('test')">6. Test (11 Staff)</button>
       </nav>
     </header>
 
     <main>
       <div class="stats">
         <div class="stat-card"><div class="stat-label">Active Tickets</div><div class="stat-value" id="stat-active">0</div></div>
+        <div class="stat-card"><div class="stat-label">SLA Breaches</div><div class="stat-value" id="stat-breach" style="color:var(--danger)">0</div></div>
         <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" id="stat-completed">0</div></div>
-        <div class="stat-card"><div class="stat-label">Plating Menu</div><div class="stat-value" id="stat-plating">13</div></div>
-        <div class="stat-card"><div class="stat-label">Stock Items</div><div class="stat-value" id="stat-stock">0</div></div>
+        <div class="stat-card"><div class="stat-label">Expiring / Expired</div><div class="stat-value" id="stat-expiring" style="color:var(--warn)">0</div></div>
+        <div class="stat-card"><div class="stat-label">Waste Entries</div><div class="stat-value" id="stat-waste">0</div></div>
       </div>
 
       <!-- 1. KDS -->
@@ -510,7 +280,7 @@
 
         <div class="card">
           <div class="row" style="justify-content: space-between;">
-            <h3 style="margin:0">Active Tickets</h3>
+            <h3 style="margin:0">Active Tickets (SLA Monitor)</h3>
             <button class="ghost" onclick="advanceTime(2)">+2 min Fast Forward</button>
           </div>
           <div class="tickets-grid" id="active-tickets"></div>
@@ -520,25 +290,18 @@
           <h3>Completed</h3>
           <table>
             <thead>
-              <tr><th>Ticket</th><th>Plating</th><th>Qty</th><th>Duration</th><th>Time</th></tr>
+              <tr><th>Ticket</th><th>Plating</th><th>Qty</th><th>Duration</th><th>SLA</th><th>Time</th></tr>
             </thead>
             <tbody id="completed-tbody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- 2. PLATING (13) -->
+      <!-- 2. PLATING -->
       <section id="panel-plating" class="panel">
         <div class="card">
-          <div class="row" style="justify-content: space-between;">
-            <div>
-              <h2 style="margin:0">13-Dish Plating Menu</h2>
-              <p style="margin:4px 0 0; color:var(--muted)">
-                Every dish automatically deducts exact recipe quantities from storage when ordered.
-              </p>
-            </div>
-          </div>
-
+          <h2 style="margin:0">13-Dish Plating Menu</h2>
+          <p style="margin:4px 0 0; color:var(--muted)">Every dish automatically deducts exact recipe quantities from storage when ordered.</p>
           <div class="plating-toolbar">
             <input id="plating-search" oninput="renderPlating()" placeholder="Search dish, ingredient, station..." style="min-width:240px" />
             <div class="row" id="station-filters">
@@ -548,17 +311,19 @@
               <button class="tab-btn" data-station="Pastry" onclick="setStationFilter('Pastry')">Pastry</button>
             </div>
           </div>
-
           <div class="plating-grid" id="plating-grid"></div>
         </div>
       </section>
 
-      <!-- 3. STORAGE -->
+      <!-- 3. STOCK & FIFO -->
       <section id="panel-storage" class="panel">
         <div class="card">
           <div class="row" style="justify-content: space-between;">
-            <h2 style="margin:0">Stock &amp; Storage (13-Plating Integrated)</h2>
-            <button class="primary" onclick="transferAllToStorage()">Restock Missing Thresholds</button>
+            <h2 style="margin:0">Stock, Lot &amp; FIFO Expiry Tracking</h2>
+            <div class="row">
+              <button class="ghost" onclick="toggleFifoSort()">Sort: FIFO (Earliest Expiry)</button>
+              <button class="primary" onclick="transferAllToStorage()">Restock Missing Thresholds</button>
+            </div>
           </div>
           <div class="row" style="margin: 14px 0 12px;">
             <input id="stock-name" placeholder="Ingredient name" />
@@ -567,13 +332,11 @@
               <option value="fridge">Refrigerator</option>
               <option value="freezer">Deep Freezer</option>
             </select>
-            <input id="stock-qty" type="number" step="0.1" min="0" placeholder="Qty" style="width:90px" />
-            <select id="stock-unit">
-              <option value="kg">kg</option>
-              <option value="lt">lt</option>
-              <option value="pcs">pcs</option>
-            </select>
-            <input id="stock-min" type="number" step="0.1" min="0" placeholder="Threshold" style="width:110px" />
+            <input id="stock-lot" placeholder="Lot code" style="width:110px" />
+            <input id="stock-exp" type="date" style="width:150px" />
+            <input id="stock-qty" type="number" step="0.1" min="0" placeholder="Qty" style="width:85px" />
+            <select id="stock-unit"><option value="kg">kg</option><option value="lt">lt</option><option value="pcs">pcs</option></select>
+            <input id="stock-min" type="number" step="0.1" min="0" placeholder="Min" style="width:80px" />
             <button class="primary" onclick="addStockItem()">Save</button>
           </div>
 
@@ -586,7 +349,7 @@
 
           <table>
             <thead>
-              <tr><th>Ingredient</th><th>Storage</th><th>Current</th><th>Threshold</th><th>Status</th><th>Quick Add</th></tr>
+              <tr><th>Ingredient</th><th>Zone</th><th>Lot</th><th>Expiry (FIFO)</th><th>Current</th><th>Min</th><th>Status</th><th>Quick Add</th></tr>
             </thead>
             <tbody id="stock-tbody"></tbody>
           </table>
@@ -601,14 +364,41 @@
         </div>
       </section>
 
-      <!-- 5. TEST -->
+      <!-- 5. WASTE LOG -->
+      <section id="panel-waste" class="panel">
+        <div class="card">
+          <h2>Fire / Wastage Entry &amp; Stock Deduction</h2>
+          <div class="row">
+            <select id="waste-dish"></select>
+            <input id="waste-qty" type="number" min="1" value="1" style="width:85px" />
+            <select id="waste-reason">
+              <option value="Spilled">Spilled</option>
+              <option value="Burned">Burned</option>
+              <option value="Returned">Returned by Guest</option>
+              <option value="Expired">Expired / Spoiled</option>
+            </select>
+            <input id="waste-note" placeholder="Optional note (e.g., Table 4, over-charred)" style="min-width:220px" />
+            <button class="primary" onclick="logWaste()">Record Waste &amp; Deduct</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Waste Log</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Dish</th><th>Portions</th><th>Reason</th><th>Deductions</th><th>Note</th><th>Time</th></tr>
+            </thead>
+            <tbody id="waste-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. TEST -->
       <section id="panel-test" class="panel">
         <div class="card">
           <h2>User Testing (11 Staff)</h2>
           <table>
-            <thead>
-              <tr><th>#</th><th>Role</th><th>Score</th><th>Feedback</th></tr>
-            </thead>
+            <thead><tr><th>#</th><th>Role</th><th>Score</th><th>Feedback</th></tr></thead>
             <tbody id="test-tbody"></tbody>
           </table>
         </div>
@@ -619,183 +409,141 @@
   <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal" id="modal-content"></div>
   </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
+    const STORAGE_KEY = "kms_state_v1";
     const ROLE_CREDENTIALS = {
-      chef: { password: "chef123", label: "Chef", tabs: ["kds", "plating", "storage", "recipes", "test"] },
-      storekeeper: { password: "stock123", label: "Storekeeper", tabs: ["storage"] },
-      line: { password: "line123", label: "Line Staff", tabs: ["kds", "plating", "recipes"] }
+      chef: { password: "chef123", label: "Chef", tabs: ["kds", "plating", "storage", "recipes", "waste", "test"] },
+      storekeeper: { password: "stock123", label: "Storekeeper", tabs: ["storage", "waste"] },
+      line: { password: "line123", label: "Line Staff", tabs: ["kds", "plating", "recipes", "waste"] }
     };
-
     const ZONE_LABELS = { dry: "Dry Storage", fridge: "Refrigerator", freezer: "Deep Freezer" };
 
     const PLATING_ITEMS = [
-      {
-        id: 1, name: "Charred Octopus & Persimmon Purée", station: "Hot Pass", portion: "215 g", vessel: "28 cm Matte Stoneware", temp: "64°C", prep: 9,
-        allergens: ["Mollusks", "Sulfites"],
-        layers: { base: "Warm persimmon purée swipe off-center.", hero: "Charred octopus tentacle angled across focal arc.", sauce: "Reduced citrus-jus spooned beneath curl.", texture: "Crispy caper berries & charred shallot petals.", finish: "5 micro herb-oil drops around outer rim." },
-        bom: [{ name: "Octopus", qty: 0.16, unit: "kg" }, { name: "Persimmon Purée", qty: 0.04, unit: "kg" }, { name: "Herb Oil", qty: 0.02, unit: "lt" }],
-        checklist: ["Wipe rim with damp cloth", "Verify char without bitter soot", "Confirm tentacle tip tucked"]
-      },
-      {
-        id: 2, name: "Seared Salmon & Ginger-Lemon Foam", station: "Hot Pass", portion: "195 g", vessel: "Oval Coupe Plate", temp: "58°C", prep: 7,
-        allergens: ["Fish"],
-        layers: { base: "Blanched fennel ribbon bed.", hero: "Skin-on seared salmon fillet (85% crisp).", sauce: "Warm ginger-lemon emulsion cloud at pass.", texture: "Toasted sesame tuile shard.", finish: "Zest micro-grate & dill tips." },
-        bom: [{ name: "Salmon Fillet", qty: 0.15, unit: "kg" }, { name: "Ginger-Lemon Base", qty: 0.03, unit: "lt" }, { name: "Herb Oil", qty: 0.015, unit: "lt" }],
-        checklist: ["Dry skin before service", "Aerate foam immediately", "No liquid pooling"]
-      },
-      {
-        id: 3, name: "Stuffed Medjool Dates & Smoked Honey", station: "Pastry", portion: "130 g", vessel: "Slate Tasting Dish", temp: "18°C", prep: 5,
-        allergens: ["Tree Nuts", "Dairy"],
-        layers: { base: "Chestnut-mascarpone piped core inside split date.", hero: "3 glazed Medjool dates in staggered row.", sauce: "Warm smoked honey ribbon.", texture: "Crushed roasted hazelnut crumble.", finish: "Flaky sea salt pinch on top." },
-        bom: [{ name: "Medjool Dates", qty: 0.09, unit: "kg" }, { name: "Mascarpone", qty: 0.035, unit: "kg" }, { name: "Smoked Honey", qty: 0.015, unit: "lt" }],
-        checklist: ["Check pit removal", "Keep honey glossy not runny", "Center alignment"]
-      },
-      {
-        id: 4, name: "Kaskal Bread & Radis Beurre", station: "Cold Pass", portion: "160 g", vessel: "Linen Board + Ramekin", temp: "45°C", prep: 4,
-        allergens: ["Gluten", "Dairy"],
-        layers: { base: "Warm toasted kaskal slices stacked.", hero: "Whipped cultured butter quenelle.", sauce: "Paper-thin radish discs shingled.", texture: "Toasted sourdough crumb.", finish: "Maldon salt & cracked pepper." },
-        bom: [{ name: "Kaskal Flour", qty: 0.12, unit: "kg" }, { name: "Cultured Butter", qty: 0.04, unit: "kg" }, { name: "Radish", qty: 0.03, unit: "kg" }],
-        checklist: ["Crust crisp, crumb airy", "Butter quenelle smooth", "Napkin folded cleanly"]
-      },
-      {
-        id: 5, name: "Termiye Hummus & Crispy Chickpeas", station: "Cold Pass", portion: "185 g", vessel: "Shallow Ceramic Bowl", temp: "16°C", prep: 6,
-        allergens: ["Sesame", "Legumes"],
-        layers: { base: "Silky termiye-tahini swirl with back of spoon.", hero: "Central well filled with warm chickpeas.", sauce: "Lemon-garlic olive oil halo.", texture: "Spiced crispy chickpea crown.", finish: "Sumac dust & flat-leaf parsley." },
-        bom: [{ name: "Termiye", qty: 0.11, unit: "kg" }, { name: "Tahini", qty: 0.03, unit: "kg" }, { name: "Herb Oil", qty: 0.02, unit: "lt" }],
-        checklist: ["Smooth vortex ridge", "Zero oil drips on lip", "Sumac evenly dusted"]
-      },
-      {
-        id: 6, name: "Duck Breast & Blackberry Glaze", station: "Hot Pass", portion: "230 g", vessel: "27 cm Rimless Plate", temp: "62°C", prep: 11,
-        allergens: ["Sulfites"],
-        layers: { base: "Celery root mousseline base.", hero: "5 bias-cut rosé duck slices fanned.", sauce: "Glossy blackberry reduction dots.", texture: "Dehydrated berry crisp.", finish: "Thyme sprig & sea salt." },
-        bom: [{ name: "Duck Breast", qty: 0.18, unit: "kg" }, { name: "Blackberry Reduction", qty: 0.03, unit: "lt" }],
-        checklist: ["Confirm 4-min rest", "Diamond score intact", "Rosé center even"]
-      },
-      {
-        id: 7, name: "Wild Mushroom Risotto", station: "Hot Pass", portion: "260 g", vessel: "Deep Pasta Bowl", temp: "68°C", prep: 10,
-        allergens: ["Dairy", "Gluten"],
-        layers: { base: "All'onda arborio risotto tapped flat.", hero: "Pan-roasted chanterelle & oyster cluster.", sauce: "Parmesan broth emulsion ring.", texture: "Crisp sage leaf.", finish: "Aged parmesan ribbons." },
-        bom: [{ name: "Arborio Rice", qty: 0.11, unit: "kg" }, { name: "Wild Mushrooms", qty: 0.08, unit: "kg" }, { name: "Aged Parmesan", qty: 0.025, unit: "kg" }],
-        checklist: ["Flows slowly on tap", "Grain al dente", "Bowl rim spotless"]
-      },
-      {
-        id: 8, name: "Lamb Rack & Rosemary Jus", station: "Hot Pass", portion: "245 g", vessel: "Preheated Stoneware", temp: "63°C", prep: 12,
-        allergens: ["Celery"],
-        layers: { base: "Charred eggplant purée bed.", hero: "Double bone-in lamb chop leaned.", sauce: "Rosemary jus poured tableside/pass.", texture: "Roasted garlic confit cloves.", finish: "Rosemary needle garnish." },
-        bom: [{ name: "Lamb Rack", qty: 0.2, unit: "kg" }, { name: "Rosemary Jus", qty: 0.04, unit: "lt" }],
-        checklist: ["Bones frenched & clean", "Warm plate verified", "Jus mirror-glossy"]
-      },
-      {
-        id: 9, name: "Burrata & Heirloom Tomato", station: "Cold Pass", portion: "220 g", vessel: "Wide Rim Plate", temp: "14°C", prep: 4,
-        allergens: ["Dairy", "Gluten"],
-        layers: { base: "Marinated heirloom wedges.", hero: "Whole burrata centered.", sauce: "Basil oil & aged balsamic drops.", texture: "Sourdough crisp shard.", finish: "Cracked black pepper." },
-        bom: [{ name: "Burrata", qty: 1, unit: "pcs" }, { name: "Heirloom Tomato", qty: 0.12, unit: "kg" }, { name: "Herb Oil", qty: 0.015, unit: "lt" }],
-        checklist: ["Room-temp core check", "Crisp bread tucked", "Balanced acidity"]
-      },
-      {
-        id: 10, name: "Sea Bass Ceviche", station: "Cold Pass", portion: "175 g", vessel: "Chilled Glass/Ceramic", temp: "6°C", prep: 6,
-        allergens: ["Fish"],
-        layers: { base: "Avocado crema smear.", hero: "Cured sea bass cubes.", sauce: "Tiger's milk spooned around.", texture: "Red onion julienne & corn nuts.", finish: "Micro cilantro leaves." },
-        bom: [{ name: "Sea Bass", qty: 0.14, unit: "kg" }, { name: "Avocado", qty: 0.05, unit: "kg" }],
-        checklist: ["Plate chilled", "Citrus cure fresh", "Clean spoon edge"]
-      },
-      {
-        id: 11, name: "Celeriac Velouté", station: "Hot Pass", portion: "210 g", vessel: "Warm Cappuccino Cup", temp: "70°C", prep: 7,
-        allergens: ["Celery", "Tree Nuts"],
-        layers: { base: "Pickled apple brunoise at bottom.", hero: "Velvety celeriac soup.", sauce: "Roasted hazelnut oil swirl.", texture: "Celeriac chip.", finish: "Chive baton." },
-        bom: [{ name: "Celeriac", qty: 0.15, unit: "kg" }, { name: "Hazelnut Oil", qty: 0.01, unit: "lt" }],
-        checklist: ["Zero lumps", "Cup handle clean", "Oil swirl centered"]
-      },
-      {
-        id: 12, name: "Dark Chocolate Tart", station: "Pastry", portion: "145 g", vessel: "Matte Black Plate", temp: "16°C", prep: 5,
-        allergens: ["Gluten", "Dairy", "Eggs"],
-        layers: { base: "Crisp cocoa sablé shell.", hero: "70% ganache fill.", sauce: "Espresso gel dots.", texture: "Cocoa nibs.", finish: "Gold leaf micro-flake." },
-        bom: [{ name: "Dark Chocolate", qty: 0.08, unit: "kg" }, { name: "Heavy Cream", qty: 0.05, unit: "lt" }],
-        checklist: ["Shell crack-free", "Mirror ganache", "Symmetric dots"]
-      },
-      {
-        id: 13, name: "Citrus Pavlova", station: "Pastry", portion: "150 g", vessel: "Couped Dessert Plate", temp: "12°C", prep: 5,
-        allergens: ["Eggs", "Dairy"],
-        layers: { base: "Vanilla chantilly nest.", hero: "Crisp meringue shell.", sauce: "Blood orange curd center.", texture: "Segmented supremes.", finish: "Candied peel & mint." },
-        bom: [{ name: "Meringue Shells", qty: 1, unit: "pcs" }, { name: "Heavy Cream", qty: 0.06, unit: "lt" }, { name: "Blood Orange", qty: 0.09, unit: "kg" }],
-        checklist: ["Dry meringue base", "No weeping curd", "Bright citrus segments"]
-      }
+      { id: 1, name: "Charred Octopus & Persimmon Purée", station: "Hot Pass", portion: "215 g", vessel: "28 cm Matte Stoneware", temp: "64°C", prep: 9, allergens: ["Mollusks", "Sulfites"], layers: { base: "Warm persimmon purée swipe off-center.", hero: "Charred octopus tentacle angled across focal arc.", sauce: "Reduced citrus-jus spooned beneath curl.", texture: "Crispy caper berries & charred shallot petals.", finish: "5 micro herb-oil drops around outer rim." }, bom: [{ name: "Octopus", qty: 0.16, unit: "kg" }, { name: "Persimmon Purée", qty: 0.04, unit: "kg" }, { name: "Herb Oil", qty: 0.02, unit: "lt" }], checklist: ["Wipe rim with damp cloth", "Verify char without bitter soot", "Confirm tentacle tip tucked"] },
+      { id: 2, name: "Seared Salmon & Ginger-Lemon Foam", station: "Hot Pass", portion: "195 g", vessel: "Oval Coupe Plate", temp: "58°C", prep: 7, allergens: ["Fish"], layers: { base: "Blanched fennel ribbon bed.", hero: "Skin-on seared salmon fillet (85% crisp).", sauce: "Warm ginger-lemon emulsion cloud at pass.", texture: "Toasted sesame tuile shard.", finish: "Zest micro-grate & dill tips." }, bom: [{ name: "Salmon Fillet", qty: 0.15, unit: "kg" }, { name: "Ginger-Lemon Base", qty: 0.03, unit: "lt" }, { name: "Herb Oil", qty: 0.015, unit: "lt" }], checklist: ["Dry skin before service", "Aerate foam immediately", "No liquid pooling"] },
+      { id: 3, name: "Stuffed Medjool Dates & Smoked Honey", station: "Pastry", portion: "130 g", vessel: "Slate Tasting Dish", temp: "18°C", prep: 5, allergens: ["Tree Nuts", "Dairy"], layers: { base: "Chestnut-mascarpone piped core inside split date.", hero: "3 glazed Medjool dates in staggered row.", sauce: "Warm smoked honey ribbon.", texture: "Crushed roasted hazelnut crumble.", finish: "Flaky sea salt pinch on top." }, bom: [{ name: "Medjool Dates", qty: 0.09, unit: "kg" }, { name: "Mascarpone", qty: 0.035, unit: "kg" }, { name: "Smoked Honey", qty: 0.015, unit: "lt" }], checklist: ["Check pit removal", "Keep honey glossy not runny", "Center alignment"] },
+      { id: 4, name: "Kaskal Bread & Radis Beurre", station: "Cold Pass", portion: "160 g", vessel: "Linen Board + Ramekin", temp: "45°C", prep: 4, allergens: ["Gluten", "Dairy"], layers: { base: "Warm toasted kaskal slices stacked.", hero: "Whipped cultured butter quenelle.", sauce: "Paper-thin radish discs shingled.", texture: "Toasted sourdough crumb.", finish: "Maldon salt & cracked pepper." }, bom: [{ name: "Kaskal Flour", qty: 0.12, unit: "kg" }, { name: "Cultured Butter", qty: 0.04, unit: "kg" }, { name: "Radish", qty: 0.03, unit: "kg" }], checklist: ["Crust crisp, crumb airy", "Butter quenelle smooth", "Napkin folded cleanly"] },
+      { id: 5, name: "Termiye Hummus & Crispy Chickpeas", station: "Cold Pass", portion: "185 g", vessel: "Shallow Ceramic Bowl", temp: "16°C", prep: 6, allergens: ["Sesame", "Legumes"], layers: { base: "Silky termiye-tahini swirl with back of spoon.", hero: "Central well filled with warm chickpeas.", sauce: "Lemon-garlic olive oil halo.", texture: "Spiced crispy chickpea crown.", finish: "Sumac dust & flat-leaf parsley." }, bom: [{ name: "Termiye", qty: 0.11, unit: "kg" }, { name: "Tahini", qty: 0.03, unit: "kg" }, { name: "Herb Oil", qty: 0.02, unit: "lt" }], checklist: ["Smooth vortex ridge", "Zero oil drips on lip", "Sumac evenly dusted"] },
+      { id: 6, name: "Duck Breast & Blackberry Glaze", station: "Hot Pass", portion: "230 g", vessel: "27 cm Rimless Plate", temp: "62°C", prep: 11, allergens: ["Sulfites"], layers: { base: "Celery root mousseline base.", hero: "5 bias-cut rosé duck slices fanned.", sauce: "Glossy blackberry reduction dots.", texture: "Dehydrated berry crisp.", finish: "Thyme sprig & sea salt." }, bom: [{ name: "Duck Breast", qty: 0.18, unit: "kg" }, { name: "Blackberry Reduction", qty: 0.03, unit: "lt" }], checklist: ["Confirm 4-min rest", "Diamond score intact", "Rosé center even"] },
+      { id: 7, name: "Wild Mushroom Risotto", station: "Hot Pass", portion: "260 g", vessel: "Deep Pasta Bowl", temp: "68°C", prep: 10, allergens: ["Dairy", "Gluten"], layers: { base: "All'onda arborio risotto tapped flat.", hero: "Pan-roasted chanterelle & oyster cluster.", sauce: "Parmesan broth emulsion ring.", texture: "Crisp sage leaf.", finish: "Aged parmesan ribbons." }, bom: [{ name: "Arborio Rice", qty: 0.11, unit: "kg" }, { name: "Wild Mushrooms", qty: 0.08, unit: "kg" }, { name: "Aged Parmesan", qty: 0.025, unit: "kg" }], checklist: ["Flows slowly on tap", "Grain al dente", "Bowl rim spotless"] },
+      { id: 8, name: "Lamb Rack & Rosemary Jus", station: "Hot Pass", portion: "245 g", vessel: "Preheated Stoneware", temp: "63°C", prep: 12, allergens: ["Celery"], layers: { base: "Charred eggplant purée bed.", hero: "Double bone-in lamb chop leaned.", sauce: "Rosemary jus poured tableside/pass.", texture: "Roasted garlic confit cloves.", finish: "Rosemary needle garnish." }, bom: [{ name: "Lamb Rack", qty: 0.2, unit: "kg" }, { name: "Rosemary Jus", qty: 0.04, unit: "lt" }], checklist: ["Bones frenched & clean", "Warm plate verified", "Jus mirror-glossy"] },
+      { id: 9, name: "Burrata & Heirloom Tomato", station: "Cold Pass", portion: "220 g", vessel: "Wide Rim Plate", temp: "14°C", prep: 4, allergens: ["Dairy", "Gluten"], layers: { base: "Marinated heirloom wedges.", hero: "Whole burrata centered.", sauce: "Basil oil & aged balsamic drops.", texture: "Sourdough crisp shard.", finish: "Cracked black pepper." }, bom: [{ name: "Burrata", qty: 1, unit: "pcs" }, { name: "Heirloom Tomato", qty: 0.12, unit: "kg" }, { name: "Herb Oil", qty: 0.015, unit: "lt" }], checklist: ["Room-temp core check", "Crisp bread tucked", "Balanced acidity"] },
+      { id: 10, name: "Sea Bass Ceviche", station: "Cold Pass", portion: "175 g", vessel: "Chilled Glass/Ceramic", temp: "6°C", prep: 6, allergens: ["Fish"], layers: { base: "Avocado crema smear.", hero: "Cured sea bass cubes.", sauce: "Tiger's milk spooned around.", texture: "Red onion julienne & corn nuts.", finish: "Micro cilantro leaves." }, bom: [{ name: "Sea Bass", qty: 0.14, unit: "kg" }, { name: "Avocado", qty: 0.05, unit: "kg" }], checklist: ["Plate chilled", "Citrus cure fresh", "Clean spoon edge"] },
+      { id: 11, name: "Celeriac Velouté", station: "Hot Pass", portion: "210 g", vessel: "Warm Cappuccino Cup", temp: "70°C", prep: 7, allergens: ["Celery", "Tree Nuts"], layers: { base: "Pickled apple brunoise at bottom.", hero: "Velvety celeriac soup.", sauce: "Roasted hazelnut oil swirl.", texture: "Celeriac chip.", finish: "Chive baton." }, bom: [{ name: "Celeriac", qty: 0.15, unit: "kg" }, { name: "Hazelnut Oil", qty: 0.01, unit: "lt" }], checklist: ["Zero lumps", "Cup handle clean", "Oil swirl centered"] },
+      { id: 12, name: "Dark Chocolate Tart", station: "Pastry", portion: "145 g", vessel: "Matte Black Plate", temp: "16°C", prep: 5, allergens: ["Gluten", "Dairy", "Eggs"], layers: { base: "Crisp cocoa sablé shell.", hero: "70% ganache fill.", sauce: "Espresso gel dots.", texture: "Cocoa nibs.", finish: "Gold leaf micro-flake." }, bom: [{ name: "Dark Chocolate", qty: 0.08, unit: "kg" }, { name: "Heavy Cream", qty: 0.05, unit: "lt" }], checklist: ["Shell crack-free", "Mirror ganache", "Symmetric dots"] },
+      { id: 13, name: "Citrus Pavlova", station: "Pastry", portion: "150 g", vessel: "Couped Dessert Plate", temp: "12°C", prep: 5, allergens: ["Eggs", "Dairy"], layers: { base: "Vanilla chantilly nest.", hero: "Crisp meringue shell.", sauce: "Blood orange curd center.", texture: "Segmented supremes.", finish: "Candied peel & mint." }, bom: [{ name: "Meringue Shells", qty: 1, unit: "pcs" }, { name: "Heavy Cream", qty: 0.06, unit: "lt" }, { name: "Blood Orange", qty: 0.09, unit: "kg" }], checklist: ["Dry meringue base", "No weeping curd", "Bright citrus segments"] }
     ];
 
     const DEFAULT_STOCK = [
-      { name: "Octopus", zone: "freezer", qty: 4.5, unit: "kg", min: 2.0 },
-      { name: "Persimmon Purée", zone: "fridge", qty: 2.0, unit: "kg", min: 1.0 },
-      { name: "Salmon Fillet", zone: "fridge", qty: 6.0, unit: "kg", min: 3.0 },
-      { name: "Ginger-Lemon Base", zone: "fridge", qty: 1.8, unit: "lt", min: 1.0 },
-      { name: "Medjool Dates", zone: "dry", qty: 2.2, unit: "kg", min: 1.5 },
-      { name: "Mascarpone", zone: "fridge", qty: 2.5, unit: "kg", min: 1.2 },
-      { name: "Smoked Honey", zone: "dry", qty: 1.5, unit: "lt", min: 0.8 },
-      { name: "Kaskal Flour", zone: "dry", qty: 18.0, unit: "kg", min: 8.0 },
-      { name: "Cultured Butter", zone: "fridge", qty: 3.0, unit: "kg", min: 1.5 },
-      { name: "Radish", zone: "fridge", qty: 2.0, unit: "kg", min: 1.0 },
-      { name: "Termiye", zone: "fridge", qty: 3.1, unit: "kg", min: 2.0 },
-      { name: "Tahini", zone: "dry", qty: 2.4, unit: "kg", min: 1.0 },
-      { name: "Duck Breast", zone: "freezer", qty: 1.4, unit: "kg", min: 2.0 },
-      { name: "Blackberry Reduction", zone: "fridge", qty: 1.5, unit: "lt", min: 0.8 },
-      { name: "Arborio Rice", zone: "dry", qty: 7.5, unit: "kg", min: 4.0 },
-      { name: "Wild Mushrooms", zone: "fridge", qty: 3.2, unit: "kg", min: 1.5 },
-      { name: "Aged Parmesan", zone: "fridge", qty: 2.2, unit: "kg", min: 1.0 },
-      { name: "Lamb Rack", zone: "freezer", qty: 5.0, unit: "kg", min: 2.5 },
-      { name: "Rosemary Jus", zone: "fridge", qty: 2.5, unit: "lt", min: 1.2 },
-      { name: "Burrata", zone: "fridge", qty: 14, unit: "pcs", min: 10 },
-      { name: "Heirloom Tomato", zone: "fridge", qty: 4.0, unit: "kg", min: 2.0 },
-      { name: "Sea Bass", zone: "fridge", qty: 4.2, unit: "kg", min: 2.0 },
-      { name: "Avocado", zone: "fridge", qty: 2.5, unit: "kg", min: 1.2 },
-      { name: "Celeriac", zone: "dry", qty: 5.5, unit: "kg", min: 3.0 },
-      { name: "Hazelnut Oil", zone: "dry", qty: 1.2, unit: "lt", min: 0.6 },
-      { name: "Dark Chocolate", zone: "dry", qty: 3.8, unit: "kg", min: 2.0 },
-      { name: "Heavy Cream", zone: "fridge", qty: 4.0, unit: "lt", min: 2.0 },
-      { name: "Meringue Shells", zone: "dry", qty: 24, unit: "pcs", min: 12 },
-      { name: "Blood Orange", zone: "fridge", qty: 3.5, unit: "kg", min: 1.5 },
-      { name: "Herb Oil", zone: "fridge", qty: 1.2, unit: "lt", min: 1.5 }
+      { name: "Octopus", zone: "freezer", lot: "FRZ-1102", exp: "2026-12-23", qty: 4.5, unit: "kg", min: 2.0 },
+      { name: "Persimmon Purée", zone: "fridge", lot: "CLD-409", exp: "2026-12-24", qty: 2.0, unit: "kg", min: 1.0 },
+      { name: "Salmon Fillet", zone: "fridge", lot: "CLD-412", exp: "2026-12-22", qty: 6.0, unit: "kg", min: 3.0 },
+      { name: "Ginger-Lemon Base", zone: "fridge", lot: "CLD-415", exp: "2026-12-29", qty: 1.8, unit: "lt", min: 1.0 },
+      { name: "Medjool Dates", zone: "dry", lot: "DRY-810", exp: "2027-04-15", qty: 2.2, unit: "kg", min: 1.5 },
+      { name: "Mascarpone", zone: "fridge", lot: "CLD-401", exp: "2026-12-20", qty: 2.5, unit: "kg", min: 1.2 },
+      { name: "Smoked Honey", zone: "dry", lot: "DRY-812", exp: "2027-08-01", qty: 1.5, unit: "lt", min: 0.8 },
+      { name: "Kaskal Flour", zone: "dry", lot: "DRY-801", exp: "2027-03-10", qty: 18.0, unit: "kg", min: 8.0 },
+      { name: "Cultured Butter", zone: "fridge", lot: "CLD-418", exp: "2027-01-05", qty: 3.0, unit: "kg", min: 1.5 },
+      { name: "Radish", zone: "fridge", lot: "CLD-420", exp: "2026-12-26", qty: 2.0, unit: "kg", min: 1.0 },
+      { name: "Termiye", zone: "fridge", lot: "CLD-408", exp: "2026-12-23", qty: 3.1, unit: "kg", min: 2.0 },
+      { name: "Tahini", zone: "dry", lot: "DRY-815", exp: "2027-06-20", qty: 2.4, unit: "kg", min: 1.0 },
+      { name: "Duck Breast", zone: "freezer", lot: "FRZ-1109", exp: "2027-02-14", qty: 1.4, unit: "kg", min: 2.0 },
+      { name: "Blackberry Reduction", zone: "fridge", lot: "CLD-422", exp: "2027-01-03", qty: 1.5, unit: "lt", min: 0.8 },
+      { name: "Arborio Rice", zone: "dry", lot: "DRY-822", exp: "2027-09-12", qty: 7.5, unit: "kg", min: 4.0 },
+      { name: "Wild Mushrooms", zone: "fridge", lot: "CLD-419", exp: "2026-12-22", qty: 3.2, unit: "kg", min: 1.5 },
+      { name: "Aged Parmesan", zone: "fridge", lot: "CLD-390", exp: "2027-02-01", qty: 2.2, unit: "kg", min: 1.0 },
+      { name: "Lamb Rack", zone: "freezer", lot: "FRZ-1114", exp: "2027-03-01", qty: 5.0, unit: "kg", min: 2.5 },
+      { name: "Rosemary Jus", zone: "fridge", lot: "CLD-425", exp: "2026-12-28", qty: 2.5, unit: "lt", min: 1.2 },
+      { name: "Burrata", zone: "fridge", lot: "CLD-405", exp: "2026-12-21", qty: 14, unit: "pcs", min: 10 },
+      { name: "Heirloom Tomato", zone: "fridge", lot: "CLD-424", exp: "2026-12-25", qty: 4.0, unit: "kg", min: 2.0 },
+      { name: "Sea Bass", zone: "freezer", lot: "FRZ-1105", exp: "2026-12-24", qty: 4.2, unit: "kg", min: 2.0 },
+      { name: "Avocado", zone: "fridge", lot: "CLD-426", exp: "2026-12-27", qty: 2.5, unit: "kg", min: 1.2 },
+      { name: "Celeriac", zone: "dry", lot: "DRY-830", exp: "2027-01-20", qty: 5.5, unit: "kg", min: 3.0 },
+      { name: "Hazelnut Oil", zone: "dry", lot: "DRY-835", exp: "2027-05-10", qty: 1.2, unit: "lt", min: 0.6 },
+      { name: "Dark Chocolate", zone: "dry", lot: "DRY-840", exp: "2027-10-01", qty: 3.8, unit: "kg", min: 2.0 },
+      { name: "Heavy Cream", zone: "fridge", lot: "CLD-428", exp: "2026-12-30", qty: 4.0, unit: "lt", min: 2.0 },
+      { name: "Meringue Shells", zone: "dry", lot: "DRY-845", exp: "2027-02-28", qty: 24, unit: "pcs", min: 12 },
+      { name: "Blood Orange", zone: "fridge", lot: "CLD-429", exp: "2027-01-02", qty: 3.5, unit: "kg", min: 1.5 },
+      { name: "Herb Oil", zone: "fridge", lot: "CLD-427", exp: "2026-12-25", qty: 1.2, unit: "lt", min: 1.5 }
     ];
 
     const TEST_ROWS = [
-      ["Chef de Partie", "4.8/5", "Fast KDS ticket flow during peak pass."],
+      ["Chef de Partie", "4.8/5", "SLA breach pulsing & audio alert work cleanly."],
       ["Sous Chef", "4.7/5", "Copper & cream palette reduces glare."],
-      ["Storekeeper", "4.9/5", "Role-locked storage view prevents mistakes."],
+      ["Storekeeper", "4.9/5", "FIFO expiry highlights prevent cold-room spoilage."],
       ["Line Cook (Hot)", "4.6/5", "1x/2x/3x quick order entry is clear."],
       ["Line Cook (Cold)", "4.5/5", "5-layer plating specs prevent pass questions."],
       ["Pastry Chef", "4.8/5", "One-click ticket trigger works smoothly."],
       ["Expediter", "4.7/5", "+2 min simulation helps timing checks."],
       ["Intern", "4.6/5", "Login gate keeps each role in its section."],
-      ["Dishwasher / Prep", "4.5/5", "Storage thresholds are easy to read."],
+      ["Dishwasher / Prep", "4.5/5", "Waste log tracks burned/spilled plates accurately."],
       ["Menu R&D", "4.9/5", "BOM stock checks catch shortages early."],
-      ["Manager", "4.7/5", "Clean role-based access across views."]
+      ["Manager", "4.7/5", "Local persistence keeps audit history."]
     ];
 
-    let state = {
-      authenticatedRole: null,
-      tab: "kds",
-      zoneFilter: "all",
-      stationFilter: "all",
-      ticketSeq: 101,
-      activeTickets: [],
-      completedTickets: [],
-      stock: structuredClone(DEFAULT_STOCK),
-      checks: {}
-    };
+    function freshState() {
+      return {
+        authenticatedRole: null,
+        tab: "kds",
+        zoneFilter: "all",
+        stationFilter: "all",
+        fifoSort: true,
+        slaSound: true,
+        ticketSeq: 101,
+        wasteSeq: 1,
+        activeTickets: [],
+        completedTickets: [],
+        wasteLog: [],
+        stock: structuredClone(DEFAULT_STOCK),
+        checks: {}
+      };
+    }
+
+    let state = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.stock)) return { ...freshState(), ...saved, authenticatedRole: null };
+      } catch (_) {}
+      return freshState();
+    })();
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, authenticatedRole: null })); } catch (_) {}
+    }
+
+    function playSlaBeep() {
+      if (!state.slaSound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch (_) {}
+    }
+
+    function toggleSlaSound() {
+      state.slaSound = !state.slaSound;
+      const btn = document.getElementById("btn-sla-sound");
+      btn.textContent = `SLA Sound: ${state.slaSound ? "ON" : "OFF"}`;
+      btn.classList.toggle("active-toggle", state.slaSound);
+      saveState();
+    }
 
     function playCurtain(text, onMid, onDone) {
       const curtain = document.getElementById("gate-curtain");
-      const label = document.getElementById("curtain-label");
-      label.textContent = text;
+      document.getElementById("curtain-label").textContent = text;
       curtain.classList.add("active");
-
       setTimeout(() => {
         if (onMid) onMid();
-        setTimeout(() => {
-          curtain.classList.remove("active");
-          if (onDone) onDone();
-        }, 280);
+        setTimeout(() => { curtain.classList.remove("active"); if (onDone) onDone(); }, 280);
       }, 360);
     }
 
@@ -805,15 +553,10 @@
       const password = document.getElementById("login-password").value;
       const cred = ROLE_CREDENTIALS[role];
       const errEl = document.getElementById("login-error");
-
-      if (!cred || password !== cred.password) {
-        errEl.classList.add("show");
-        return;
-      }
+      if (!cred || password !== cred.password) { errEl.classList.add("show"); return; }
 
       errEl.classList.remove("show");
       document.getElementById("login-password").value = "";
-
       const loginScreen = document.getElementById("login-screen");
       const appShell = document.getElementById("app-shell");
       loginScreen.classList.add("leaving");
@@ -837,7 +580,6 @@
       const loginScreen = document.getElementById("login-screen");
       const appShell = document.getElementById("app-shell");
       appShell.classList.remove("entered");
-
       playCurtain("LOCKING STATION", () => {
         state.authenticatedRole = null;
         appShell.classList.remove("unlocked");
@@ -875,37 +617,51 @@
       renderPlating();
     }
 
+    function toggleFifoSort() {
+      state.fifoSort = !state.fifoSort;
+      renderStock();
+      showToast(state.fifoSort ? "Sorted by FIFO (earliest expiry first)." : "Sorted by default stock order.");
+    }
+
+    function daysUntil(dateStr) {
+      const today = new Date("2026-12-21T00:00:00");
+      const target = new Date(`${dateStr}T00:00:00`);
+      return Math.round((target - today) / 86400000);
+    }
+
+    function deductBom(dish, portions) {
+      const summary = [];
+      let shortage = false;
+      dish.bom.forEach(req => {
+        if (!req.qty) return;
+        const used = Number((req.qty * portions).toFixed(3));
+        const item = state.stock.find(s => s.name === req.name);
+        if (item) {
+          if (item.qty < used) shortage = true;
+          item.qty = Math.max(0, Number((item.qty - used).toFixed(3)));
+          summary.push(`-${used}${req.unit} ${req.name}`);
+        } else shortage = true;
+      });
+      return { summary, shortage };
+    }
+
     function getMaxPortions(dish) {
       if (!dish.bom || !dish.bom.length) return 99;
-      let minPortions = Infinity;
+      let minP = Infinity;
       dish.bom.forEach(req => {
         if (!req.qty) return;
         const item = state.stock.find(s => s.name === req.name);
         const avail = item ? Math.floor(item.qty / req.qty) : 0;
-        if (avail < minPortions) minPortions = avail;
+        if (avail < minP) minP = avail;
       });
-      return minPortions === Infinity ? 0 : minPortions;
+      return minP === Infinity ? 0 : minP;
     }
 
     function sendOrder(dishId = null, qtyOverride = null) {
       const id = dishId ?? Number(document.getElementById("order-dish").value);
       const qty = qtyOverride ?? Number(document.getElementById("order-qty").value);
       const dish = PLATING_ITEMS.find(d => d.id === id) || PLATING_ITEMS[0];
-
-      const deducted = [];
-      let shortage = false;
-      dish.bom.forEach(req => {
-        if (!req.qty) return;
-        const used = Number((req.qty * qty).toFixed(3));
-        const item = state.stock.find(s => s.name === req.name);
-        if (item) {
-          if (item.qty < used) shortage = true;
-          item.qty = Math.max(0, Number((item.qty - used).toFixed(3)));
-          deducted.push(`-${used}${req.unit} ${req.name}`);
-        } else {
-          shortage = true;
-        }
-      });
+      const { summary, shortage } = deductBom(dish, qty);
 
       state.activeTickets.push({
         code: `#${state.ticketSeq++}`,
@@ -915,30 +671,83 @@
         prep: dish.prep,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
-
+      saveState();
       renderAll();
-      const summary = deducted.join(", ");
-      showToast(shortage ? `Sent (low stock!): ${summary}` : `Deducted: ${summary}`);
+      showToast(shortage ? `Sent (low stock!): ${summary.join(", ")}` : `Deducted: ${summary.join(", ")}`);
     }
 
     function advanceTime(mins) {
-      state.activeTickets.forEach(t => { t.elapsed += mins; });
+      let newlyBreached = false;
+      state.activeTickets.forEach(t => {
+        const wasBreach = t.elapsed >= t.prep;
+        t.elapsed += mins;
+        if (!wasBreach && t.elapsed >= t.prep) newlyBreached = true;
+      });
+      if (newlyBreached) playSlaBeep();
+      saveState();
       renderKDS();
+      renderStats();
     }
 
     function completeTicket(idx) {
       const [done] = state.activeTickets.splice(idx, 1);
       if (done) {
+        done.sla = done.elapsed >= done.prep ? "BREACH" : "ON TIME";
         state.completedTickets.unshift(done);
-        renderKDS();
-        renderStats();
+        saveState();
+        renderAll();
         showToast("Ticket completed.");
       }
+    }
+
+    function wasteTicket(idx, reason = "Burned") {
+      const tk = state.activeTickets[idx];
+      if (!tk) return;
+      const dish = PLATING_ITEMS.find(d => d.id === tk.dishId) || PLATING_ITEMS[0];
+      const { summary } = deductBom(dish, tk.qty);
+      state.wasteLog.unshift({
+        id: `W-${state.wasteSeq++}`,
+        dishName: dish.name,
+        qty: tk.qty,
+        reason,
+        deductions: summary.join(", "),
+        note: `From KDS ${tk.code}`,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      state.activeTickets.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast(`Logged ${reason} waste for ${dish.name}.`);
+    }
+
+    function logWaste() {
+      const dishId = Number(document.getElementById("waste-dish").value);
+      const qty = Math.max(1, Number(document.getElementById("waste-qty").value) || 1);
+      const reason = document.getElementById("waste-reason").value;
+      const note = document.getElementById("waste-note").value.trim() || "-";
+      const dish = PLATING_ITEMS.find(d => d.id === dishId) || PLATING_ITEMS[0];
+      const { summary } = deductBom(dish, qty);
+
+      state.wasteLog.unshift({
+        id: `W-${state.wasteSeq++}`,
+        dishName: dish.name,
+        qty,
+        reason,
+        deductions: summary.join(", "),
+        note,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      document.getElementById("waste-note").value = "";
+      saveState();
+      renderAll();
+      showToast(`Waste recorded & deducted: ${summary.join(", ")}`);
     }
 
     function addStockItem() {
       const name = document.getElementById("stock-name").value.trim();
       const zone = document.getElementById("stock-zone").value;
+      const lot = document.getElementById("stock-lot").value.trim() || "LOT-NEW";
+      const exp = document.getElementById("stock-exp").value || "2027-01-15";
       const qty = Number(document.getElementById("stock-qty").value);
       const unit = document.getElementById("stock-unit").value;
       const min = Number(document.getElementById("stock-min").value);
@@ -946,16 +755,15 @@
 
       const existing = state.stock.find(s => s.name.toLowerCase() === name.toLowerCase());
       if (existing) {
-        existing.zone = zone;
+        existing.zone = zone; existing.lot = lot; existing.exp = exp;
         if (!isNaN(qty)) existing.qty = qty;
         existing.unit = unit;
         if (!isNaN(min)) existing.min = min;
       } else {
-        state.stock.push({ name, zone, qty: isNaN(qty) ? 0 : qty, unit, min: isNaN(min) ? 1 : min });
+        state.stock.push({ name, zone, lot, exp, qty: isNaN(qty) ? 0 : qty, unit, min: isNaN(min) ? 1 : min });
       }
-      document.getElementById("stock-name").value = "";
-      document.getElementById("stock-qty").value = "";
-      document.getElementById("stock-min").value = "";
+      ["stock-name", "stock-lot", "stock-qty", "stock-min"].forEach(id => { document.getElementById(id).value = ""; });
+      saveState();
       renderAll();
       showToast("Stock item saved.");
     }
@@ -964,21 +772,22 @@
       const item = state.stock.find(s => s.name === name);
       if (!item) return;
       item.qty = Math.max(0, Number((item.qty + delta).toFixed(2)));
+      saveState();
       renderAll();
     }
 
     function transferAllToStorage() {
       state.stock.forEach(item => { if (item.qty < item.min) item.qty = item.min; });
+      saveState();
       renderAll();
       showToast("Missing stock raised to threshold.");
     }
 
     function resetDemo() {
-      state.activeTickets = [];
-      state.completedTickets = [];
-      state.ticketSeq = 101;
-      state.stock = structuredClone(DEFAULT_STOCK);
-      state.checks = {};
+      localStorage.removeItem(STORAGE_KEY);
+      const role = state.authenticatedRole;
+      state = freshState();
+      state.authenticatedRole = role;
       renderAll();
       showToast("Demo data reset.");
     }
@@ -996,82 +805,59 @@
       const checksHtml = d.checklist.map((c, idx) => {
         const key = `${d.id}-${idx}`;
         const checked = state.checks[key] ? "checked" : "";
-        return `<label><input type="checkbox" ${checked} onchange="state.checks['${key}']=this.checked" /> ${c}</label>`;
+        return `<label><input type="checkbox" ${checked} onchange="state.checks['${key}']=this.checked;saveState()" /> ${c}</label>`;
       }).join("");
-
       const bomRows = d.bom.map(b => {
         const st = state.stock.find(s => s.name === b.name);
-        const cur = st ? `${st.qty} ${st.unit}` : "0";
-        return `<tr><td>${b.name}</td><td>${b.qty} ${b.unit}</td><td>${cur}</td></tr>`;
+        return `<tr><td>${b.name}</td><td>${b.qty} ${b.unit}</td><td>${st ? `${st.qty} ${st.unit}` : "0"}</td></tr>`;
       }).join("");
 
       document.getElementById("modal-content").innerHTML = `
         <div class="row" style="justify-content:space-between">
-          <div>
-            <h2 style="margin:0">${d.id}. ${d.name}</h2>
-            <div class="dish-meta" style="margin-top:6px">
-              <span class="meta-pill">${d.station}</span>
-              <span class="meta-pill">${d.portion}</span>
-              <span class="meta-pill">${d.vessel}</span>
-              <span class="meta-pill">${d.temp}</span>
-            </div>
-          </div>
+          <div><h2 style="margin:0">${d.id}. ${d.name}</h2><div class="dish-meta" style="margin-top:6px"><span class="meta-pill">${d.station}</span><span class="meta-pill">${d.portion}</span><span class="meta-pill">${d.vessel}</span><span class="meta-pill">${d.temp}</span></div></div>
           <button class="ghost" onclick="closeModal()">✕</button>
         </div>
-
-        <div class="plate-diagram">
-          <span class="plate-dot" style="top:50%;left:50%">Hero</span>
-          <span class="plate-dot sec" style="top:32%;left:36%">Base</span>
-          <span class="plate-dot warn" style="top:72%;left:64%">Sauce</span>
-          <span class="plate-dot sec" style="top:24%;left:74%">Rim</span>
-        </div>
-
-        <div class="layers">
-          <div><strong>Base:</strong> ${d.layers.base}</div>
-          <div><strong>Hero:</strong> ${d.layers.hero}</div>
-          <div><strong>Sauce:</strong> ${d.layers.sauce}</div>
-          <div><strong>Texture:</strong> ${d.layers.texture}</div>
-          <div><strong>Finish:</strong> ${d.layers.finish}</div>
-        </div>
-
+        <div class="plate-diagram"><span class="plate-dot" style="top:50%;left:50%">Hero</span><span class="plate-dot sec" style="top:32%;left:36%">Base</span><span class="plate-dot warn" style="top:72%;left:64%">Sauce</span><span class="plate-dot sec" style="top:24%;left:74%">Rim</span></div>
+        <div class="layers"><div><strong>Base:</strong> ${d.layers.base}</div><div><strong>Hero:</strong> ${d.layers.hero}</div><div><strong>Sauce:</strong> ${d.layers.sauce}</div><div><strong>Texture:</strong> ${d.layers.texture}</div><div><strong>Finish:</strong> ${d.layers.finish}</div></div>
         <h3 style="margin:16px 0 6px">Recipe Deduction per Order</h3>
-        <table>
-          <thead><tr><th>Ingredient</th><th>Used / Portion</th><th>In Stock</th></tr></thead>
-          <tbody>${bomRows}</tbody>
-        </table>
-
+        <table><thead><tr><th>Ingredient</th><th>Used / Portion</th><th>In Stock</th></tr></thead><tbody>${bomRows}</tbody></table>
         <h3 style="margin:16px 0 6px">Pass Checklist</h3>
         <div class="checklist">${checksHtml}</div>
-
-        <div class="row" style="margin-top:18px;justify-content:flex-end">
-          <button class="primary" onclick="sendOrder(${d.id},1);closeModal()">Send 1x to KDS &amp; Deduct Stock</button>
-        </div>
+        <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="primary" onclick="sendOrder(${d.id},1);closeModal()">Send 1x &amp; Deduct</button></div>
       `;
       document.getElementById("modal-backdrop").classList.add("open");
     }
 
-    function closeModal() {
-      document.getElementById("modal-backdrop").classList.remove("open");
-    }
+    function closeModal() { document.getElementById("modal-backdrop").classList.remove("open"); }
 
-    function renderOrderSelect() {
-      const sel = document.getElementById("order-dish");
-      const current = sel.value;
-      sel.innerHTML = PLATING_ITEMS.map(d => `<option value="${d.id}">${d.id}. ${d.name} (${getMaxPortions(d)} left)</option>`).join("");
-      if (current) sel.value = current;
+    function renderSelects() {
+      const opts = PLATING_ITEMS.map(d => `<option value="${d.id}">${d.id}. ${d.name} (${getMaxPortions(d)} left)</option>`).join("");
+      const od = document.getElementById("order-dish");
+      const wd = document.getElementById("waste-dish");
+      const prevO = od.value, prevW = wd.value;
+      od.innerHTML = opts; wd.innerHTML = opts;
+      if (prevO) od.value = prevO;
+      if (prevW) wd.value = prevW;
     }
 
     function renderKDS() {
       document.getElementById("active-tickets").innerHTML = state.activeTickets.map((tk, i) => {
         const dish = PLATING_ITEMS.find(d => d.id === tk.dishId) || PLATING_ITEMS[0];
-        const cls = tk.elapsed >= tk.prep ? "ready" : tk.elapsed > 0 ? "cooking" : "";
+        const isBreach = tk.elapsed >= tk.prep;
+        const cls = isBreach ? "breach" : tk.elapsed > 0 ? "cooking" : "";
         return `
           <div class="ticket ${cls}">
-            <div class="row" style="justify-content:space-between"><strong>${tk.code}</strong><span>${tk.elapsed} / ${tk.prep} min</span></div>
+            <div class="row" style="justify-content:space-between">
+              <strong>${tk.code}</strong>
+              <span class="badge ${isBreach ? "crit" : "ok"}">${isBreach ? "SLA BREACH" : "ON SLA"} • ${tk.elapsed}/${tk.prep}m</span>
+            </div>
             <div style="margin:8px 0; font-weight:600">${dish.name}</div>
             <div class="row" style="justify-content:space-between">
               <span>${tk.qty}x • ${tk.time}</span>
-              <button class="primary" onclick="completeTicket(${i})">Complete</button>
+              <div class="row">
+                <button class="ghost" onclick="wasteTicket(${i}, 'Burned')">Waste</button>
+                <button class="primary" onclick="completeTicket(${i})">Complete</button>
+              </div>
             </div>
           </div>
         `;
@@ -1079,116 +865,77 @@
 
       document.getElementById("completed-tbody").innerHTML = state.completedTickets.map(tk => {
         const dish = PLATING_ITEMS.find(d => d.id === tk.dishId) || PLATING_ITEMS[0];
-        return `<tr><td>${tk.code}</td><td>${dish.name}</td><td>${tk.qty}x</td><td>${tk.elapsed} min</td><td>${tk.time}</td></tr>`;
+        const badgeCls = tk.sla === "BREACH" ? "crit" : "ok";
+        return `<tr><td>${tk.code}</td><td>${dish.name}</td><td>${tk.qty}x</td><td>${tk.elapsed} min</td><td><span class="badge ${badgeCls}">${tk.sla || "ON TIME"}</span></td><td>${tk.time}</td></tr>`;
       }).join("");
     }
 
     function renderPlating() {
       const q = (document.getElementById("plating-search")?.value || "").toLowerCase().trim();
-      const filtered = PLATING_ITEMS.filter(d => {
-        const matchStation = state.stationFilter === "all" || d.station === state.stationFilter;
-        const hay = `${d.name} ${d.station} ${d.vessel} ${d.bom.map(b => b.name).join(" ")}`.toLowerCase();
-        return matchStation && (!q || hay.includes(q));
-      });
-
+      const filtered = PLATING_ITEMS.filter(d => (state.stationFilter === "all" || d.station === state.stationFilter) && (!q || `${d.name} ${d.station} ${d.vessel} ${d.bom.map(b => b.name).join(" ")}`.toLowerCase().includes(q)));
       document.getElementById("plating-grid").innerHTML = filtered.map(d => {
         const maxPortions = getMaxPortions(d);
         const bomHtml = d.bom.map(b => {
-          const stock = state.stock.find(s => s.name === b.name);
-          const avail = stock ? stock.qty : 0;
-          const missing = avail < b.qty;
-          return `<span class="bom-item ${missing ? "missing" : ""}">${b.name}: -${b.qty}${b.unit} (left: ${avail}${b.unit})</span>`;
+          const st = state.stock.find(s => s.name === b.name);
+          const avail = st ? st.qty : 0;
+          return `<span class="bom-item ${avail < b.qty ? "missing" : ""}">${b.name}: -${b.qty}${b.unit} (left: ${avail}${b.unit})</span>`;
         }).join("");
-
         return `
           <div class="dish-card">
-            <div class="dish-top">
-              <div>
-                <strong>${d.id}. ${d.name}</strong>
-                <div class="dish-meta" style="margin-top:6px">
-                  <span class="meta-pill">${d.station}</span>
-                  <span class="meta-pill">${d.portion}</span>
-                  <span class="meta-pill">${d.prep} min</span>
-                  <span class="meta-pill">${d.temp}</span>
-                  <span class="meta-pill">Max ${maxPortions} portions</span>
-                </div>
-              </div>
-              <span class="badge dry">${d.vessel}</span>
-            </div>
-
-            <div class="layers">
-              <div><strong>Base:</strong> ${d.layers.base}</div>
-              <div><strong>Hero:</strong> ${d.layers.hero}</div>
-              <div><strong>Sauce:</strong> ${d.layers.sauce}</div>
-              <div><strong>Finish:</strong> ${d.layers.finish}</div>
-            </div>
-
+            <div class="dish-top"><div><strong>${d.id}. ${d.name}</strong><div class="dish-meta" style="margin-top:6px"><span class="meta-pill">${d.station}</span><span class="meta-pill">${d.portion}</span><span class="meta-pill">${d.prep} min</span><span class="meta-pill">${d.temp}</span><span class="meta-pill">Max ${maxPortions} portions</span></div></div><span class="badge dry">${d.vessel}</span></div>
+            <div class="layers"><div><strong>Base:</strong> ${d.layers.base}</div><div><strong>Hero:</strong> ${d.layers.hero}</div><div><strong>Sauce:</strong> ${d.layers.sauce}</div><div><strong>Finish:</strong> ${d.layers.finish}</div></div>
             <div class="bom-list">${bomHtml}</div>
             <div class="allergens">${d.allergens.map(a => `<span class="allergen">${a}</span>`).join("")}</div>
-
-            <div class="dish-actions">
-              <button class="primary" onclick="sendOrder(${d.id}, 1)">Send 1x &amp; Deduct</button>
-              <button class="ghost" onclick="openSpecModal(${d.id})">Spec &amp; Diagram</button>
-            </div>
+            <div class="dish-actions"><button class="primary" onclick="sendOrder(${d.id}, 1)">Send 1x &amp; Deduct</button><button class="ghost" onclick="openSpecModal(${d.id})">Spec &amp; Diagram</button></div>
           </div>
         `;
       }).join("");
     }
 
     function renderStock() {
-      const rows = state.stock.filter(s => state.zoneFilter === "all" || s.zone === state.zoneFilter);
+      let rows = state.stock.filter(s => state.zoneFilter === "all" || s.zone === state.zoneFilter);
+      if (state.fifoSort) rows = [...rows].sort((a, b) => new Date(a.exp) - new Date(b.exp));
       document.getElementById("stock-tbody").innerHTML = rows.map(s => {
-        let statusCls = "ok", statusText = "OK";
-        if (s.qty < s.min * 0.7) { statusCls = "crit"; statusText = "Critical"; }
-        else if (s.qty < s.min) { statusCls = "low"; statusText = "Low"; }
-        return `
-          <tr>
-            <td><strong>${s.name}</strong></td>
-            <td><span class="badge ${s.zone}">${ZONE_LABELS[s.zone]}</span></td>
-            <td>${s.qty} ${s.unit}</td>
-            <td>${s.min} ${s.unit}</td>
-            <td><span class="badge ${statusCls}">${statusText}</span></td>
-            <td><button class="ghost" onclick="quickAddStock('${s.name.replace(/'/g, "\\'")}', 1)">+1 ${s.unit}</button></td>
-          </tr>
-        `;
+        const dLeft = daysUntil(s.exp);
+        let rowCls = "", expBadge = `<span class="badge ok">${s.exp} (${dLeft}d)</span>`;
+        if (dLeft < 0) { rowCls = "exp-past"; expBadge = `<span class="badge crit">EXPIRED ${s.exp}</span>`; }
+        else if (dLeft <= 3) { rowCls = "exp-soon"; expBadge = `<span class="badge low">FIFO ${s.exp} (${dLeft}d)</span>`; }
+        let stCls = "ok", stText = "OK";
+        if (s.qty < s.min * 0.7) { stCls = "crit"; stText = "Critical"; }
+        else if (s.qty < s.min) { stCls = "low"; stText = "Low"; }
+        return `<tr class="${rowCls}"><td><strong>${s.name}</strong></td><td><span class="badge ${s.zone}">${ZONE_LABELS[s.zone]}</span></td><td><code>${s.lot}</code></td><td>${expBadge}</td><td>${s.qty} ${s.unit}</td><td>${s.min} ${s.unit}</td><td><span class="badge ${stCls}">${stText}</span></td><td><button class="ghost" onclick="quickAddStock('${s.name.replace(/'/g, "\\'")}', 1)">+1 ${s.unit}</button></td></tr>`;
       }).join("");
     }
 
     function renderRecipes() {
-      document.getElementById("recipes-list").innerHTML = PLATING_ITEMS.map(d => {
-        const bomText = d.bom.map(b => `${b.name} (${b.qty} ${b.unit})`).join(", ");
-        return `
-          <div style="padding:10px 0;border-bottom:1px solid var(--border)">
-            <strong>${d.id}. ${d.name}</strong>
-            <span class="meta-pill" style="margin-left:8px">${d.station} • ${d.portion} • ${d.temp}</span>
-            <p style="margin:6px 0 2px;color:var(--muted)">
-              Base: ${d.layers.base} | Hero: ${d.layers.hero} | Sauce: ${d.layers.sauce} | Texture: ${d.layers.texture} | Finish: ${d.layers.finish}
-            </p>
-            <small style="color:var(--primary);font-weight:600">Stock Usage per Portion: ${bomText}</small>
-          </div>
-        `;
-      }).join("");
+      document.getElementById("recipes-list").innerHTML = PLATING_ITEMS.map(d => `<div style="padding:10px 0;border-bottom:1px solid var(--border)"><strong>${d.id}. ${d.name}</strong><span class="meta-pill" style="margin-left:8px">${d.station} • ${d.portion} • ${d.temp}</span><p style="margin:6px 0 2px;color:var(--muted)">Base: ${d.layers.base} | Hero: ${d.layers.hero} | Sauce: ${d.layers.sauce} | Texture: ${d.layers.texture} | Finish: ${d.layers.finish}</p><small style="color:var(--primary);font-weight:600">Stock Usage per Portion: ${d.bom.map(b => `${b.name} (${b.qty} ${b.unit})`).join(", ")}</small></div>`).join("");
+    }
+
+    function renderWaste() {
+      document.getElementById("waste-tbody").innerHTML = state.wasteLog.map(w => `<tr><td><strong>${w.id}</strong></td><td>${w.dishName}</td><td>${w.qty}x</td><td><span class="badge crit">${w.reason}</span></td><td>${w.deductions}</td><td>${w.note}</td><td>${w.time}</td></tr>`).join("");
     }
 
     function renderTest() {
-      document.getElementById("test-tbody").innerHTML = TEST_ROWS.map((r, i) =>
-        `<tr><td>${i + 1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`
-      ).join("");
+      document.getElementById("test-tbody").innerHTML = TEST_ROWS.map((r, i) => `<tr><td>${i + 1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
     }
 
     function renderStats() {
+      const breaches = state.activeTickets.filter(t => t.elapsed >= t.prep).length;
+      const expiring = state.stock.filter(s => daysUntil(s.exp) <= 3).length;
       document.getElementById("stat-active").textContent = state.activeTickets.length;
+      document.getElementById("stat-breach").textContent = breaches;
       document.getElementById("stat-completed").textContent = state.completedTickets.length;
-      document.getElementById("stat-plating").textContent = PLATING_ITEMS.length;
-      document.getElementById("stat-stock").textContent = state.stock.length;
+      document.getElementById("stat-expiring").textContent = expiring;
+      document.getElementById("stat-waste").textContent = state.wasteLog.length;
     }
 
     function renderAll() {
-      renderOrderSelect();
+      renderSelects();
       renderKDS();
       renderPlating();
       renderStock();
       renderRecipes();
+      renderWaste();
       renderTest();
       renderStats();
     }
