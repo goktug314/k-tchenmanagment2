@@ -503,3 +503,595 @@
               <option value="pcs">pcs</option>
             </select>
             <input id="stock-min" type="number" step="0.1" min="0" placeholder="Threshold" style="width:110px" />
+            <button class="primary" onclick="addStockItem()">Save</button>
+          </div>
+
+          <div class="row" id="zone-filters">
+            <button class="tab-btn active" data-zone="all" onclick="setZoneFilter('all')">All</button>
+            <button class="tab-btn" data-zone="dry" onclick="setZoneFilter('dry')">Dry Storage</button>
+            <button class="tab-btn" data-zone="fridge" onclick="setZoneFilter('fridge')">Refrigerator</button>
+            <button class="tab-btn" data-zone="freezer" onclick="setZoneFilter('freezer')">Deep Freezer</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr><th>Ingredient</th><th>Storage</th><th>Current</th><th>Threshold</th><th>Status</th><th>Quick Add</th></tr>
+            </thead>
+            <tbody id="stock-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. RECIPES -->
+      <section id="panel-recipes" class="panel">
+        <div class="card">
+          <h2>Recipes &amp; Presentation Notes</h2>
+          <div id="recipes-list"></div>
+        </div>
+      </section>
+
+      <!-- 5. TEST -->
+      <section id="panel-test" class="panel">
+        <div class="card">
+          <h2>User Testing (11 Staff)</h2>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Role</th><th>Score</th><th>Feedback</th></tr>
+            </thead>
+            <tbody id="test-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ROLE_CREDENTIALS = {
+      chef: { password: "chef123", label: "Chef", tabs: ["kds", "plating", "storage", "recipes", "test"] },
+      storekeeper: { password: "stock123", label: "Storekeeper", tabs: ["storage"] },
+      line: { password: "line123", label: "Line Staff", tabs: ["kds", "plating", "recipes"] }
+    };
+
+    const ZONE_LABELS = { dry: "Dry Storage", fridge: "Refrigerator", freezer: "Deep Freezer" };
+
+    const PLATING_ITEMS = [
+      {
+        id: 1, name: "Charred Octopus & Persimmon Purée", station: "Hot Pass", portion: "215 g", vessel: "28 cm Matte Stoneware", temp: "64°C", prep: 9,
+        allergens: ["Mollusks", "Sulfites"],
+        layers: { base: "Warm persimmon purée swipe off-center.", hero: "Charred octopus tentacle angled across focal arc.", sauce: "Reduced citrus-jus spooned beneath curl.", texture: "Crispy caper berries & charred shallot petals.", finish: "5 micro herb-oil drops around outer rim." },
+        bom: [{ name: "Octopus", qty: 0.16, unit: "kg" }, { name: "Persimmon Purée", qty: 0.04, unit: "kg" }, { name: "Herb Oil", qty: 0.02, unit: "lt" }],
+        checklist: ["Wipe rim with damp cloth", "Verify char without bitter soot", "Confirm tentacle tip tucked"]
+      },
+      {
+        id: 2, name: "Seared Salmon & Ginger-Lemon Foam", station: "Hot Pass", portion: "195 g", vessel: "Oval Coupe Plate", temp: "58°C", prep: 7,
+        allergens: ["Fish"],
+        layers: { base: "Blanched fennel ribbon bed.", hero: "Skin-on seared salmon fillet (85% crisp).", sauce: "Warm ginger-lemon emulsion cloud at pass.", texture: "Toasted sesame tuile shard.", finish: "Zest micro-grate & dill tips." },
+        bom: [{ name: "Salmon Fillet", qty: 0.15, unit: "kg" }, { name: "Ginger-Lemon Base", qty: 0.03, unit: "lt" }, { name: "Herb Oil", qty: 0.015, unit: "lt" }],
+        checklist: ["Dry skin before service", "Aerate foam immediately", "No liquid pooling"]
+      },
+      {
+        id: 3, name: "Stuffed Medjool Dates & Smoked Honey", station: "Pastry", portion: "130 g", vessel: "Slate Tasting Dish", temp: "18°C", prep: 5,
+        allergens: ["Tree Nuts", "Dairy"],
+        layers: { base: "Chestnut-mascarpone piped core inside split date.", hero: "3 glazed Medjool dates in staggered row.", sauce: "Warm smoked honey ribbon.", texture: "Crushed roasted hazelnut crumble.", finish: "Flaky sea salt pinch on top." },
+        bom: [{ name: "Medjool Dates", qty: 0.09, unit: "kg" }, { name: "Mascarpone", qty: 0.035, unit: "kg" }, { name: "Smoked Honey", qty: 0.015, unit: "lt" }],
+        checklist: ["Check pit removal", "Keep honey glossy not runny", "Center alignment"]
+      },
+      {
+        id: 4, name: "Kaskal Bread & Radis Beurre", station: "Cold Pass", portion: "160 g", vessel: "Linen Board + Ramekin", temp: "45°C", prep: 4,
+        allergens: ["Gluten", "Dairy"],
+        layers: { base: "Warm toasted kaskal slices stacked.", hero: "Whipped cultured butter quenelle.", sauce: "Paper-thin radish discs shingled.", texture: "Toasted sourdough crumb.", finish: "Maldon salt & cracked pepper." },
+        bom: [{ name: "Kaskal Flour", qty: 0.12, unit: "kg" }, { name: "Cultured Butter", qty: 0.04, unit: "kg" }, { name: "Radish", qty: 0.03, unit: "kg" }],
+        checklist: ["Crust crisp, crumb airy", "Butter quenelle smooth", "Napkin folded cleanly"]
+      },
+      {
+        id: 5, name: "Termiye Hummus & Crispy Chickpeas", station: "Cold Pass", portion: "185 g", vessel: "Shallow Ceramic Bowl", temp: "16°C", prep: 6,
+        allergens: ["Sesame", "Legumes"],
+        layers: { base: "Silky termiye-tahini swirl with back of spoon.", hero: "Central well filled with warm chickpeas.", sauce: "Lemon-garlic olive oil halo.", texture: "Spiced crispy chickpea crown.", finish: "Sumac dust & flat-leaf parsley." },
+        bom: [{ name: "Termiye", qty: 0.11, unit: "kg" }, { name: "Tahini", qty: 0.03, unit: "kg" }, { name: "Herb Oil", qty: 0.02, unit: "lt" }],
+        checklist: ["Smooth vortex ridge", "Zero oil drips on lip", "Sumac evenly dusted"]
+      },
+      {
+        id: 6, name: "Duck Breast & Blackberry Glaze", station: "Hot Pass", portion: "230 g", vessel: "27 cm Rimless Plate", temp: "62°C", prep: 11,
+        allergens: ["Sulfites"],
+        layers: { base: "Celery root mousseline base.", hero: "5 bias-cut rosé duck slices fanned.", sauce: "Glossy blackberry reduction dots.", texture: "Dehydrated berry crisp.", finish: "Thyme sprig & sea salt." },
+        bom: [{ name: "Duck Breast", qty: 0.18, unit: "kg" }, { name: "Blackberry Reduction", qty: 0.03, unit: "lt" }],
+        checklist: ["Confirm 4-min rest", "Diamond score intact", "Rosé center even"]
+      },
+      {
+        id: 7, name: "Wild Mushroom Risotto", station: "Hot Pass", portion: "260 g", vessel: "Deep Pasta Bowl", temp: "68°C", prep: 10,
+        allergens: ["Dairy", "Gluten"],
+        layers: { base: "All'onda arborio risotto tapped flat.", hero: "Pan-roasted chanterelle & oyster cluster.", sauce: "Parmesan broth emulsion ring.", texture: "Crisp sage leaf.", finish: "Aged parmesan ribbons." },
+        bom: [{ name: "Arborio Rice", qty: 0.11, unit: "kg" }, { name: "Wild Mushrooms", qty: 0.08, unit: "kg" }, { name: "Aged Parmesan", qty: 0.025, unit: "kg" }],
+        checklist: ["Flows slowly on tap", "Grain al dente", "Bowl rim spotless"]
+      },
+      {
+        id: 8, name: "Lamb Rack & Rosemary Jus", station: "Hot Pass", portion: "245 g", vessel: "Preheated Stoneware", temp: "63°C", prep: 12,
+        allergens: ["Celery"],
+        layers: { base: "Charred eggplant purée bed.", hero: "Double bone-in lamb chop leaned.", sauce: "Rosemary jus poured tableside/pass.", texture: "Roasted garlic confit cloves.", finish: "Rosemary needle garnish." },
+        bom: [{ name: "Lamb Rack", qty: 0.2, unit: "kg" }, { name: "Rosemary Jus", qty: 0.04, unit: "lt" }],
+        checklist: ["Bones frenched & clean", "Warm plate verified", "Jus mirror-glossy"]
+      },
+      {
+        id: 9, name: "Burrata & Heirloom Tomato", station: "Cold Pass", portion: "220 g", vessel: "Wide Rim Plate", temp: "14°C", prep: 4,
+        allergens: ["Dairy", "Gluten"],
+        layers: { base: "Marinated heirloom wedges.", hero: "Whole burrata centered.", sauce: "Basil oil & aged balsamic drops.", texture: "Sourdough crisp shard.", finish: "Cracked black pepper." },
+        bom: [{ name: "Burrata", qty: 1, unit: "pcs" }, { name: "Heirloom Tomato", qty: 0.12, unit: "kg" }, { name: "Herb Oil", qty: 0.015, unit: "lt" }],
+        checklist: ["Room-temp core check", "Crisp bread tucked", "Balanced acidity"]
+      },
+      {
+        id: 10, name: "Sea Bass Ceviche", station: "Cold Pass", portion: "175 g", vessel: "Chilled Glass/Ceramic", temp: "6°C", prep: 6,
+        allergens: ["Fish"],
+        layers: { base: "Avocado crema smear.", hero: "Cured sea bass cubes.", sauce: "Tiger's milk spooned around.", texture: "Red onion julienne & corn nuts.", finish: "Micro cilantro leaves." },
+        bom: [{ name: "Sea Bass", qty: 0.14, unit: "kg" }, { name: "Avocado", qty: 0.05, unit: "kg" }],
+        checklist: ["Plate chilled", "Citrus cure fresh", "Clean spoon edge"]
+      },
+      {
+        id: 11, name: "Celeriac Velouté", station: "Hot Pass", portion: "210 g", vessel: "Warm Cappuccino Cup", temp: "70°C", prep: 7,
+        allergens: ["Celery", "Tree Nuts"],
+        layers: { base: "Pickled apple brunoise at bottom.", hero: "Velvety celeriac soup.", sauce: "Roasted hazelnut oil swirl.", texture: "Celeriac chip.", finish: "Chive baton." },
+        bom: [{ name: "Celeriac", qty: 0.15, unit: "kg" }, { name: "Hazelnut Oil", qty: 0.01, unit: "lt" }],
+        checklist: ["Zero lumps", "Cup handle clean", "Oil swirl centered"]
+      },
+      {
+        id: 12, name: "Dark Chocolate Tart", station: "Pastry", portion: "145 g", vessel: "Matte Black Plate", temp: "16°C", prep: 5,
+        allergens: ["Gluten", "Dairy", "Eggs"],
+        layers: { base: "Crisp cocoa sablé shell.", hero: "70% ganache fill.", sauce: "Espresso gel dots.", texture: "Cocoa nibs.", finish: "Gold leaf micro-flake." },
+        bom: [{ name: "Dark Chocolate", qty: 0.08, unit: "kg" }, { name: "Heavy Cream", qty: 0.05, unit: "lt" }],
+        checklist: ["Shell crack-free", "Mirror ganache", "Symmetric dots"]
+      },
+      {
+        id: 13, name: "Citrus Pavlova", station: "Pastry", portion: "150 g", vessel: "Couped Dessert Plate", temp: "12°C", prep: 5,
+        allergens: ["Eggs", "Dairy"],
+        layers: { base: "Vanilla chantilly nest.", hero: "Crisp meringue shell.", sauce: "Blood orange curd center.", texture: "Segmented supremes.", finish: "Candied peel & mint." },
+        bom: [{ name: "Meringue Shells", qty: 1, unit: "pcs" }, { name: "Heavy Cream", qty: 0.06, unit: "lt" }, { name: "Blood Orange", qty: 0.09, unit: "kg" }],
+        checklist: ["Dry meringue base", "No weeping curd", "Bright citrus segments"]
+      }
+    ];
+
+    const DEFAULT_STOCK = [
+      { name: "Octopus", zone: "freezer", qty: 4.5, unit: "kg", min: 2.0 },
+      { name: "Persimmon Purée", zone: "fridge", qty: 2.0, unit: "kg", min: 1.0 },
+      { name: "Salmon Fillet", zone: "fridge", qty: 6.0, unit: "kg", min: 3.0 },
+      { name: "Ginger-Lemon Base", zone: "fridge", qty: 1.8, unit: "lt", min: 1.0 },
+      { name: "Medjool Dates", zone: "dry", qty: 2.2, unit: "kg", min: 1.5 },
+      { name: "Mascarpone", zone: "fridge", qty: 2.5, unit: "kg", min: 1.2 },
+      { name: "Smoked Honey", zone: "dry", qty: 1.5, unit: "lt", min: 0.8 },
+      { name: "Kaskal Flour", zone: "dry", qty: 18.0, unit: "kg", min: 8.0 },
+      { name: "Cultured Butter", zone: "fridge", qty: 3.0, unit: "kg", min: 1.5 },
+      { name: "Radish", zone: "fridge", qty: 2.0, unit: "kg", min: 1.0 },
+      { name: "Termiye", zone: "fridge", qty: 3.1, unit: "kg", min: 2.0 },
+      { name: "Tahini", zone: "dry", qty: 2.4, unit: "kg", min: 1.0 },
+      { name: "Duck Breast", zone: "freezer", qty: 1.4, unit: "kg", min: 2.0 },
+      { name: "Blackberry Reduction", zone: "fridge", qty: 1.5, unit: "lt", min: 0.8 },
+      { name: "Arborio Rice", zone: "dry", qty: 7.5, unit: "kg", min: 4.0 },
+      { name: "Wild Mushrooms", zone: "fridge", qty: 3.2, unit: "kg", min: 1.5 },
+      { name: "Aged Parmesan", zone: "fridge", qty: 2.2, unit: "kg", min: 1.0 },
+      { name: "Lamb Rack", zone: "freezer", qty: 5.0, unit: "kg", min: 2.5 },
+      { name: "Rosemary Jus", zone: "fridge", qty: 2.5, unit: "lt", min: 1.2 },
+      { name: "Burrata", zone: "fridge", qty: 14, unit: "pcs", min: 10 },
+      { name: "Heirloom Tomato", zone: "fridge", qty: 4.0, unit: "kg", min: 2.0 },
+      { name: "Sea Bass", zone: "fridge", qty: 4.2, unit: "kg", min: 2.0 },
+      { name: "Avocado", zone: "fridge", qty: 2.5, unit: "kg", min: 1.2 },
+      { name: "Celeriac", zone: "dry", qty: 5.5, unit: "kg", min: 3.0 },
+      { name: "Hazelnut Oil", zone: "dry", qty: 1.2, unit: "lt", min: 0.6 },
+      { name: "Dark Chocolate", zone: "dry", qty: 3.8, unit: "kg", min: 2.0 },
+      { name: "Heavy Cream", zone: "fridge", qty: 4.0, unit: "lt", min: 2.0 },
+      { name: "Meringue Shells", zone: "dry", qty: 24, unit: "pcs", min: 12 },
+      { name: "Blood Orange", zone: "fridge", qty: 3.5, unit: "kg", min: 1.5 },
+      { name: "Herb Oil", zone: "fridge", qty: 1.2, unit: "lt", min: 1.5 }
+    ];
+
+    const TEST_ROWS = [
+      ["Chef de Partie", "4.8/5", "Fast KDS ticket flow during peak pass."],
+      ["Sous Chef", "4.7/5", "Copper & cream palette reduces glare."],
+      ["Storekeeper", "4.9/5", "Role-locked storage view prevents mistakes."],
+      ["Line Cook (Hot)", "4.6/5", "1x/2x/3x quick order entry is clear."],
+      ["Line Cook (Cold)", "4.5/5", "5-layer plating specs prevent pass questions."],
+      ["Pastry Chef", "4.8/5", "One-click ticket trigger works smoothly."],
+      ["Expediter", "4.7/5", "+2 min simulation helps timing checks."],
+      ["Intern", "4.6/5", "Login gate keeps each role in its section."],
+      ["Dishwasher / Prep", "4.5/5", "Storage thresholds are easy to read."],
+      ["Menu R&D", "4.9/5", "BOM stock checks catch shortages early."],
+      ["Manager", "4.7/5", "Clean role-based access across views."]
+    ];
+
+    let state = {
+      authenticatedRole: null,
+      tab: "kds",
+      zoneFilter: "all",
+      stationFilter: "all",
+      ticketSeq: 101,
+      activeTickets: [],
+      completedTickets: [],
+      stock: structuredClone(DEFAULT_STOCK),
+      checks: {}
+    };
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const role = document.getElementById("login-role").value;
+      const password = document.getElementById("login-password").value;
+      const cred = ROLE_CREDENTIALS[role];
+      const errEl = document.getElementById("login-error");
+
+      if (!cred || password !== cred.password) {
+        errEl.classList.add("show");
+        return;
+      }
+
+      errEl.classList.remove("show");
+      document.getElementById("login-password").value = "";
+      state.authenticatedRole = role;
+      state.tab = cred.tabs[0];
+
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("app-shell").classList.add("unlocked");
+      document.getElementById("active-role-badge").textContent = cred.label;
+
+      applyRoleTabs();
+      renderAll();
+      showToast(`Signed in as ${cred.label}`);
+    }
+
+    function logout() {
+      state.authenticatedRole = null;
+      closeModal();
+      document.getElementById("app-shell").classList.remove("unlocked");
+      document.getElementById("login-screen").style.display = "flex";
+    }
+
+    function applyRoleTabs() {
+      const cred = ROLE_CREDENTIALS[state.authenticatedRole];
+      if (!cred) return;
+      document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
+        btn.style.display = cred.tabs.includes(btn.dataset.tab) ? "" : "none";
+      });
+      switchTab(cred.tabs.includes(state.tab) ? state.tab : cred.tabs[0]);
+    }
+
+    function switchTab(tab) {
+      const cred = ROLE_CREDENTIALS[state.authenticatedRole];
+      if (!cred || !cred.tabs.includes(tab)) return;
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tab}`));
+    }
+
+    function setZoneFilter(zone) {
+      state.zoneFilter = zone;
+      document.querySelectorAll("#zone-filters button").forEach(b => b.classList.toggle("active", b.dataset.zone === zone));
+      renderStock();
+    }
+
+    function setStationFilter(station) {
+      state.stationFilter = station;
+      document.querySelectorAll("#station-filters button").forEach(b => b.classList.toggle("active", b.dataset.station === station));
+      renderPlating();
+    }
+
+    function getMaxPortions(dish) {
+      if (!dish.bom || !dish.bom.length) return 99;
+      let minPortions = Infinity;
+      dish.bom.forEach(req => {
+        if (!req.qty) return;
+        const item = state.stock.find(s => s.name === req.name);
+        const avail = item ? Math.floor(item.qty / req.qty) : 0;
+        if (avail < minPortions) minPortions = avail;
+      });
+      return minPortions === Infinity ? 0 : minPortions;
+    }
+
+    function sendOrder(dishId = null, qtyOverride = null) {
+      const id = dishId ?? Number(document.getElementById("order-dish").value);
+      const qty = qtyOverride ?? Number(document.getElementById("order-qty").value);
+      const dish = PLATING_ITEMS.find(d => d.id === id) || PLATING_ITEMS[0];
+
+      const deducted = [];
+      let shortage = false;
+      dish.bom.forEach(req => {
+        if (!req.qty) return;
+        const used = Number((req.qty * qty).toFixed(3));
+        const item = state.stock.find(s => s.name === req.name);
+        if (item) {
+          if (item.qty < used) shortage = true;
+          item.qty = Math.max(0, Number((item.qty - used).toFixed(3)));
+          deducted.push(`-${used}${req.unit} ${req.name}`);
+        } else {
+          shortage = true;
+        }
+      });
+
+      state.activeTickets.push({
+        code: `#${state.ticketSeq++}`,
+        dishId: dish.id,
+        qty,
+        elapsed: 0,
+        prep: dish.prep,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+
+      renderAll();
+      const summary = deducted.join(", ");
+      showToast(shortage ? `Sent (low stock!): ${summary}` : `Deducted: ${summary}`);
+    }
+
+    function advanceTime(mins) {
+      state.activeTickets.forEach(t => { t.elapsed += mins; });
+      renderKDS();
+    }
+
+    function completeTicket(idx) {
+      const [done] = state.activeTickets.splice(idx, 1);
+      if (done) {
+        state.completedTickets.unshift(done);
+        renderKDS();
+        renderStats();
+        showToast("Ticket completed.");
+      }
+    }
+
+    function addStockItem() {
+      const name = document.getElementById("stock-name").value.trim();
+      const zone = document.getElementById("stock-zone").value;
+      const qty = Number(document.getElementById("stock-qty").value);
+      const unit = document.getElementById("stock-unit").value;
+      const min = Number(document.getElementById("stock-min").value);
+      if (!name) return;
+
+      const existing = state.stock.find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.zone = zone;
+        if (!isNaN(qty)) existing.qty = qty;
+        existing.unit = unit;
+        if (!isNaN(min)) existing.min = min;
+      } else {
+        state.stock.push({ name, zone, qty: isNaN(qty) ? 0 : qty, unit, min: isNaN(min) ? 1 : min });
+      }
+      document.getElementById("stock-name").value = "";
+      document.getElementById("stock-qty").value = "";
+      document.getElementById("stock-min").value = "";
+      renderAll();
+      showToast("Stock item saved.");
+    }
+
+    function quickAddStock(name, delta) {
+      const item = state.stock.find(s => s.name === name);
+      if (!item) return;
+      item.qty = Math.max(0, Number((item.qty + delta).toFixed(2)));
+      renderAll();
+    }
+
+    function transferAllToStorage() {
+      state.stock.forEach(item => { if (item.qty < item.min) item.qty = item.min; });
+      renderAll();
+      showToast("Missing stock raised to threshold.");
+    }
+
+    function resetDemo() {
+      state.activeTickets = [];
+      state.completedTickets = [];
+      state.ticketSeq = 101;
+      state.stock = structuredClone(DEFAULT_STOCK);
+      state.checks = {};
+      renderAll();
+      showToast("Demo data reset.");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function openSpecModal(dishId) {
+      const d = PLATING_ITEMS.find(x => x.id === dishId);
+      if (!d) return;
+      const checksHtml = d.checklist.map((c, idx) => {
+        const key = `${d.id}-${idx}`;
+        const checked = state.checks[key] ? "checked" : "";
+        return `<label><input type="checkbox" ${checked} onchange="state.checks['${key}']=this.checked" /> ${c}</label>`;
+      }).join("");
+
+      const bomRows = d.bom.map(b => {
+        const st = state.stock.find(s => s.name === b.name);
+        const cur = st ? `${st.qty} ${st.unit}` : "0";
+        return `<tr><td>${b.name}</td><td>${b.qty} ${b.unit}</td><td>${cur}</td></tr>`;
+      }).join("");
+
+      document.getElementById("modal-content").innerHTML = `
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2 style="margin:0">${d.id}. ${d.name}</h2>
+            <div class="dish-meta" style="margin-top:6px">
+              <span class="meta-pill">${d.station}</span>
+              <span class="meta-pill">${d.portion}</span>
+              <span class="meta-pill">${d.vessel}</span>
+              <span class="meta-pill">${d.temp}</span>
+            </div>
+          </div>
+          <button class="ghost" onclick="closeModal()">✕</button>
+        </div>
+
+        <div class="plate-diagram">
+          <span class="plate-dot" style="top:50%;left:50%">Hero</span>
+          <span class="plate-dot sec" style="top:32%;left:36%">Base</span>
+          <span class="plate-dot warn" style="top:72%;left:64%">Sauce</span>
+          <span class="plate-dot sec" style="top:24%;left:74%">Rim</span>
+        </div>
+
+        <div class="layers">
+          <div><strong>Base:</strong> ${d.layers.base}</div>
+          <div><strong>Hero:</strong> ${d.layers.hero}</div>
+          <div><strong>Sauce:</strong> ${d.layers.sauce}</div>
+          <div><strong>Texture:</strong> ${d.layers.texture}</div>
+          <div><strong>Finish:</strong> ${d.layers.finish}</div>
+        </div>
+
+        <h3 style="margin:16px 0 6px">Recipe Deduction per Order</h3>
+        <table>
+          <thead><tr><th>Ingredient</th><th>Used / Portion</th><th>In Stock</th></tr></thead>
+          <tbody>${bomRows}</tbody>
+        </table>
+
+        <h3 style="margin:16px 0 6px">Pass Checklist</h3>
+        <div class="checklist">${checksHtml}</div>
+
+        <div class="row" style="margin-top:18px;justify-content:flex-end">
+          <button class="primary" onclick="sendOrder(${d.id},1);closeModal()">Send 1x to KDS &amp; Deduct Stock</button>
+        </div>
+      `;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    function renderOrderSelect() {
+      const sel = document.getElementById("order-dish");
+      const current = sel.value;
+      sel.innerHTML = PLATING_ITEMS.map(d => `<option value="${d.id}">${d.id}. ${d.name} (${getMaxPortions(d)} left)</option>`).join("");
+      if (current) sel.value = current;
+    }
+
+    function renderKDS() {
+      document.getElementById("active-tickets").innerHTML = state.activeTickets.map((tk, i) => {
+        const dish = PLATING_ITEMS.find(d => d.id === tk.dishId) || PLATING_ITEMS[0];
+        const cls = tk.elapsed >= tk.prep ? "ready" : tk.elapsed > 0 ? "cooking" : "";
+        return `
+          <div class="ticket ${cls}">
+            <div class="row" style="justify-content:space-between"><strong>${tk.code}</strong><span>${tk.elapsed} / ${tk.prep} min</span></div>
+            <div style="margin:8px 0; font-weight:600">${dish.name}</div>
+            <div class="row" style="justify-content:space-between">
+              <span>${tk.qty}x • ${tk.time}</span>
+              <button class="primary" onclick="completeTicket(${i})">Complete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("completed-tbody").innerHTML = state.completedTickets.map(tk => {
+        const dish = PLATING_ITEMS.find(d => d.id === tk.dishId) || PLATING_ITEMS[0];
+        return `<tr><td>${tk.code}</td><td>${dish.name}</td><td>${tk.qty}x</td><td>${tk.elapsed} min</td><td>${tk.time}</td></tr>`;
+      }).join("");
+    }
+
+    function renderPlating() {
+      const q = (document.getElementById("plating-search")?.value || "").toLowerCase().trim();
+      const filtered = PLATING_ITEMS.filter(d => {
+        const matchStation = state.stationFilter === "all" || d.station === state.stationFilter;
+        const hay = `${d.name} ${d.station} ${d.vessel} ${d.bom.map(b => b.name).join(" ")}`.toLowerCase();
+        return matchStation && (!q || hay.includes(q));
+      });
+
+      document.getElementById("plating-grid").innerHTML = filtered.map(d => {
+        const maxPortions = getMaxPortions(d);
+        const bomHtml = d.bom.map(b => {
+          const stock = state.stock.find(s => s.name === b.name);
+          const avail = stock ? stock.qty : 0;
+          const missing = avail < b.qty;
+          return `<span class="bom-item ${missing ? "missing" : ""}">${b.name}: -${b.qty}${b.unit} (left: ${avail}${b.unit})</span>`;
+        }).join("");
+
+        return `
+          <div class="dish-card">
+            <div class="dish-top">
+              <div>
+                <strong>${d.id}. ${d.name}</strong>
+                <div class="dish-meta" style="margin-top:6px">
+                  <span class="meta-pill">${d.station}</span>
+                  <span class="meta-pill">${d.portion}</span>
+                  <span class="meta-pill">${d.prep} min</span>
+                  <span class="meta-pill">${d.temp}</span>
+                  <span class="meta-pill">Max ${maxPortions} portions</span>
+                </div>
+              </div>
+              <span class="badge dry">${d.vessel}</span>
+            </div>
+
+            <div class="layers">
+              <div><strong>Base:</strong> ${d.layers.base}</div>
+              <div><strong>Hero:</strong> ${d.layers.hero}</div>
+              <div><strong>Sauce:</strong> ${d.layers.sauce}</div>
+              <div><strong>Finish:</strong> ${d.layers.finish}</div>
+            </div>
+
+            <div class="bom-list">${bomHtml}</div>
+            <div class="allergens">${d.allergens.map(a => `<span class="allergen">${a}</span>`).join("")}</div>
+
+            <div class="dish-actions">
+              <button class="primary" onclick="sendOrder(${d.id}, 1)">Send 1x &amp; Deduct</button>
+              <button class="ghost" onclick="openSpecModal(${d.id})">Spec &amp; Diagram</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStock() {
+      const rows = state.stock.filter(s => state.zoneFilter === "all" || s.zone === state.zoneFilter);
+      document.getElementById("stock-tbody").innerHTML = rows.map(s => {
+        let statusCls = "ok", statusText = "OK";
+        if (s.qty < s.min * 0.7) { statusCls = "crit"; statusText = "Critical"; }
+        else if (s.qty < s.min) { statusCls = "low"; statusText = "Low"; }
+        return `
+          <tr>
+            <td><strong>${s.name}</strong></td>
+            <td><span class="badge ${s.zone}">${ZONE_LABELS[s.zone]}</span></td>
+            <td>${s.qty} ${s.unit}</td>
+            <td>${s.min} ${s.unit}</td>
+            <td><span class="badge ${statusCls}">${statusText}</span></td>
+            <td><button class="ghost" onclick="quickAddStock('${s.name.replace(/'/g, "\\'")}', 1)">+1 ${s.unit}</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderRecipes() {
+      document.getElementById("recipes-list").innerHTML = PLATING_ITEMS.map(d => {
+        const bomText = d.bom.map(b => `${b.name} (${b.qty} ${b.unit})`).join(", ");
+        return `
+          <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <strong>${d.id}. ${d.name}</strong>
+            <span class="meta-pill" style="margin-left:8px">${d.station} • ${d.portion} • ${d.temp}</span>
+            <p style="margin:6px 0 2px;color:var(--muted)">
+              Base: ${d.layers.base} | Hero: ${d.layers.hero} | Sauce: ${d.layers.sauce} | Texture: ${d.layers.texture} | Finish: ${d.layers.finish}
+            </p>
+            <small style="color:var(--primary);font-weight:600">Stock Usage per Portion: ${bomText}</small>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTest() {
+      document.getElementById("test-tbody").innerHTML = TEST_ROWS.map((r, i) =>
+        `<tr><td>${i + 1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`
+      ).join("");
+    }
+
+    function renderStats() {
+      document.getElementById("stat-active").textContent = state.activeTickets.length;
+      document.getElementById("stat-completed").textContent = state.completedTickets.length;
+      document.getElementById("stat-plating").textContent = PLATING_ITEMS.length;
+      document.getElementById("stat-stock").textContent = state.stock.length;
+    }
+
+    function renderAll() {
+      renderOrderSelect();
+      renderKDS();
+      renderPlating();
+      renderStock();
+      renderRecipes();
+      renderTest();
+      renderStats();
+    }
+  </script>
+</body>
+</html>
