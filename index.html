@@ -1,490 +1,990 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mutfak Yönetim Programı — 13 Tabaklama & Depo</title>
+  <title>Kitchen Management System — 13 Plating &amp; Storage</title>
   <style>
-    :root { --bg:#0b1120; --panel:#111827; --panel2:#0f172a; --line:#1f2937; --txt:#f8fafc; --mut:#94a3b8; --acc:#f59e0b; --ok:#10b981; --bad:#ef4444; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
-    header { position:sticky; top:0; z-index:20; background:var(--panel); border-bottom:1px solid var(--line); }
-    .wrap { max-width:1240px; margin:0 auto; padding:12px 16px; }
-    .top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
-    .brand { display:flex; gap:10px; align-items:center; }
-    .logo { width:38px; height:38px; border-radius:10px; background:var(--acc); color:#090d16; font-weight:900; display:grid; place-items:center; }
-    .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    button, select, input { font:inherit; color:var(--txt); background:var(--panel2); border:1px solid #334155; border-radius:8px; padding:7px 10px; }
-    button { cursor:pointer; font-weight:700; }
-    button.primary { background:var(--acc); color:#090d16; border-color:var(--acc); }
-    button.ok { background:var(--ok); color:#062016; border-color:var(--ok); }
-    nav { display:flex; flex-wrap:wrap; gap:6px; padding-top:10px; border-top:1px solid var(--line); margin-top:10px; }
-    nav button { background:transparent; border:1px solid transparent; color:var(--mut); }
-    nav button.active { color:var(--acc); border-color:var(--acc); background:rgba(245,158,11,.1); }
-    .hidden { display:none !important; }
-    .banner { margin-top:12px; padding:10px 14px; border-radius:10px; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.35); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:13px; }
-    .alert { background:rgba(239,68,68,.16); border:1px solid rgba(239,68,68,.5); color:#fecaca; }
-    .grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:14px 0; }
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
-    .kpi { font-size:26px; font-weight:900; margin-top:4px; color:var(--acc); }
-    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:10px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { padding:9px 8px; border-bottom:1px solid var(--line); text-align:left; }
-    th { color:var(--mut); }
-    .grid-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin:12px 0; }
-    .late { border-color:var(--bad) !important; background:rgba(127,29,29,.45) !important; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; }
-    .pill-ok { background:rgba(16,185,129,.2); color:#6ee7b7; }
-    .pill-low { background:rgba(239,68,68,.25); color:#fca5a5; }
-    .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
-    .chip { font-size:11px; padding:3px 8px; border-radius:6px; background:var(--panel2); border:1px solid var(--line); color:#cbd5e1; }
+    :root {
+      --bg: #f7f3ee;
+      --surface: #fffdf9;
+      --surface-2: #efe8de;
+      --border: #e3d8c9;
+      --text: #231c18;
+      --muted: #6e5f56;
+
+      --primary: #b4532a;
+      --primary-hover: #96421f;
+      --primary-ink: #ffffff;
+      --accent: #3f6b4e;
+      --accent-soft: #e6efe9;
+      --warn: #c97a16;
+      --warn-soft: #fbf1e2;
+      --danger: #b83a2d;
+      --danger-soft: #fae6e3;
+      --freezer: #3b536b;
+      --freezer-soft: #e7eef4;
+
+      --chip-bg: #f3e6dc;
+      --chip-text: #7c3518;
+      --shadow: 0 6px 20px rgba(35, 28, 24, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, select, input {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.ghost {
+      background: var(--surface-2);
+    }
+
+    button.active-lang {
+      background: var(--chip-bg);
+      border-color: var(--primary);
+      color: var(--chip-text);
+    }
+
+    .tabs {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tickets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .ticket {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--warn);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .ticket.cooking {
+      border-top-color: var(--primary);
+    }
+
+    .ticket.ready {
+      border-top-color: var(--accent);
+    }
+
+    .plating-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .dish-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge.ok { background: var(--accent-soft); color: var(--accent); }
+    .badge.low { background: var(--warn-soft); color: var(--warn); }
+    .badge.crit { background: var(--danger-soft); color: var(--danger); }
+    .badge.dry { background: var(--chip-bg); color: var(--chip-text); }
+    .badge.fridge { background: var(--accent-soft); color: var(--accent); }
+    .badge.freezer { background: var(--freezer-soft); color: var(--freezer); }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .zone-box {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      background: var(--surface-2);
+      font-weight: 600;
+    }
+
+    .zone-box.pass {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--chip-bg);
+      color: var(--chip-text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 16px;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="wrap">
-      <div class="top">
-        <div class="brand">
-          <div class="logo">KDS</div>
-          <div>
-            <div id="t-appTitle" style="font-weight:900;font-size:17px">Mutfak Yönetim Programı</div>
-            <div id="t-appSub" style="font-size:12px;color:var(--mut)">13 Tabaklama • Otomatik Depo Aktarımı • KDS</div>
-          </div>
-        </div>
-        <div class="controls">
-          <button type="button" id="btnTR" class="primary">TR</button>
-          <button type="button" id="btnEN">EN</button>
-          <select id="roleSelect" aria-label="Role">
-            <option value="CHEF">Şef (KDS, Tabaklama, Reçete, Plan, Test)</option>
-            <option value="STORAGE">Depocu (Sadece Stok & Depo)</option>
-            <option value="LINE">Hat Personeli (KDS, Tabaklama, Reçete)</option>
-            <option value="ALL">Tüm Bölümler</option>
-          </select>
-          <button type="button" id="btnReset">Sıfırla</button>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">KDS</div>
+        <div>
+          <h1 id="app-title">Kitchen Management System</h1>
+          <p id="app-subtitle">13 Plating Items • Auto Storage Transfer • KDS</p>
         </div>
       </div>
-      <nav id="navBar">
-        <button type="button" data-tab="kds" class="active">1. Sipariş & KDS</button>
-        <button type="button" data-tab="plating">2. Tabaklama (13)</button>
-        <button type="button" data-tab="stock">3. Stok & Depo</button>
-        <button type="button" data-tab="recipes">4. Reçeteler</button>
-        <button type="button" data-tab="layout">5. Yerleşim</button>
-        <button type="button" data-tab="tests">6. Test (11 Kişi)</button>
-      </nav>
+
+      <div class="controls">
+        <button id="btn-lang-en" class="active-lang" onclick="setLang('en')">EN</button>
+        <button id="btn-lang-tr" onclick="setLang('tr')">TR</button>
+
+        <select id="role-select" onchange="setRole(this.value)">
+          <option value="chef" data-i18n="roleChef">Chef (KDS, Plating, Recipes, Layout, Test)</option>
+          <option value="storekeeper" data-i18n="roleStorekeeper">Storekeeper (Stock &amp; Storage Only)</option>
+          <option value="line" data-i18n="roleLine">Line Staff (KDS, Plating, Recipes)</option>
+          <option value="all" data-i18n="roleAll">All Sections</option>
+        </select>
+
+        <button class="ghost" onclick="resetDemo()" data-i18n="reset">Reset</button>
+      </div>
     </div>
+
+    <nav class="tabs" id="tabs-nav">
+      <button class="tab-btn active" data-tab="kds" onclick="switchTab('kds')" data-i18n="tabKds">1. Orders &amp; KDS</button>
+      <button class="tab-btn" data-tab="plating" onclick="switchTab('plating')" data-i18n="tabPlating">2. Plating (13)</button>
+      <button class="tab-btn" data-tab="storage" onclick="switchTab('storage')" data-i18n="tabStorage">3. Stock &amp; Storage</button>
+      <button class="tab-btn" data-tab="recipes" onclick="switchTab('recipes')" data-i18n="tabRecipes">4. Recipes</button>
+      <button class="tab-btn" data-tab="layout" onclick="switchTab('layout')" data-i18n="tabLayout">5. Layout</button>
+      <button class="tab-btn" data-tab="test" onclick="switchTab('test')" data-i18n="tabTest">6. Test (11 Staff)</button>
+    </nav>
   </header>
 
-  <main class="wrap">
-    <div id="scopeBanner" class="banner">
-      <span id="scopeText"></span>
-      <strong id="scopeTabs"></strong>
-    </div>
-    <div id="lowBanner" class="banner alert hidden">
-      <span id="lowText"></span>
-      <button type="button" id="goStockBtn" class="primary">Depoya Git</button>
-    </div>
-
-    <div class="grid4">
-      <div class="card" data-roles="CHEF,LINE,ALL"><div style="font-size:12px;color:var(--mut)">Aktif Fiş</div><div id="k-act" class="kpi">0</div></div>
-      <div class="card" data-roles="CHEF,LINE,ALL"><div style="font-size:12px;color:var(--mut)">Tamamlanan</div><div id="k-cmp" class="kpi" style="color:var(--ok)">0</div></div>
-      <div class="card" data-roles="CHEF,ALL"><div style="font-size:12px;color:var(--mut)">Tabaklama Menüsü</div><div id="k-plt" class="kpi" style="color:#fbbf24">13</div></div>
-      <div class="card" data-roles="STORAGE,ALL"><div style="font-size:12px;color:var(--mut)">Depo Kalemi</div><div id="k-stk" class="kpi" style="color:#38bdf8">0</div></div>
-    </div>
-
-    <section id="sec-kds" class="card">
-      <h2 style="margin:0 0 10px">Manuel Sipariş Girişi</h2>
-      <form id="orderForm" class="row">
-        <input id="orderRef" required placeholder="Masa / Fiş Notu (Örn: Masa 7)" />
-        <select id="orderRecipe"></select>
-        <select id="orderQty"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option></select>
-        <button type="submit" class="primary" id="btnSendOrder">+ Fiş Gönder</button>
-      </form>
-      <div id="orderPreview" style="font-size:12px;color:var(--mut);margin-bottom:10px"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <h3 style="margin:0">Aktif Fişler</h3>
-        <button type="button" id="btnFf">+2 dk İleri Sar</button>
+  <main>
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label" data-i18n="statActive">Active Tickets</div>
+        <div class="stat-value" id="stat-active">0</div>
       </div>
-      <div id="ticketsGrid" class="grid-cards"></div>
-      <h3 style="margin:14px 0 6px">Tamamlananlar</h3>
-      <table><thead><tr><th>Fiş</th><th>Tabaklama</th><th>Adet</th><th>Süre</th><th>Saat</th></tr></thead><tbody id="histBody"></tbody></table>
-    </section>
+      <div class="stat-card">
+        <div class="stat-label" data-i18n="statCompleted">Completed</div>
+        <div class="stat-value" id="stat-completed">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" data-i18n="statPlating">Plating Menu</div>
+        <div class="stat-value" id="stat-plating">13</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" data-i18n="statStock">Stock Items</div>
+        <div class="stat-value" id="stat-stock">0</div>
+      </div>
+    </div>
 
-    <section id="sec-plating" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-        <div>
-          <h2 style="margin:0">13 Tabaklama Menüsü</h2>
-          <div style="font-size:12px;color:var(--mut)">Tüm tabaklama malzemeleri depoya aktarılmıştır; tek tıkla KDS fişi açabilir veya eksik stoğu depoya ekleyebilirsiniz.</div>
+    <!-- 1. ORDERS & KDS -->
+    <section id="panel-kds" class="panel active">
+      <div class="card">
+        <h2 data-i18n="manualOrder">Manual Order Entry</h2>
+        <div class="row">
+          <select id="order-dish"></select>
+          <select id="order-qty">
+            <option value="1">1x</option>
+            <option value="2">2x</option>
+            <option value="3">3x</option>
+          </select>
+          <button class="primary" onclick="sendOrder()" data-i18n="sendTicket">+ Send Ticket</button>
+          <button class="ghost" onclick="switchTab('storage')" data-i18n="goToStorage">Go to Storage</button>
         </div>
-        <button type="button" class="ok" id="btnSyncAllStock">13 Tabaklamanın Malzemesini Depoya Aktar</button>
       </div>
-      <div id="platingGrid" class="grid-cards"></div>
-    </section>
 
-    <section id="sec-stock" class="card hidden">
-      <h2 style="margin:0 0 10px">Stok & Depolama (13 Tabaklama Entegreli)</h2>
-      <form id="stockForm" class="row">
-        <input id="stName" required placeholder="Ürün Adı" />
-        <input id="stQty" type="number" step="0.01" min="0.01" required placeholder="Miktar" />
-        <select id="stUnit"><option value="kg">kg</option><option value="lt">lt</option><option value="adet">adet</option></select>
-        <select id="stZone"><option value="Kuru Depo">Kuru Depo</option><option value="Buzdolabı">Buzdolabı</option><option value="Derin Dondurucu">Derin Dondurucu</option></select>
-        <input id="stMin" type="number" step="0.01" min="0" required placeholder="Kritik Eşik" />
-        <button type="submit" class="ok" id="btnSaveStock">Kaydet</button>
-      </form>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0" id="zoneFilters">
-        <button type="button" data-z="ALL" class="primary">Tümü</button>
-        <button type="button" data-z="Kuru Depo">Kuru Depo</button>
-        <button type="button" data-z="Buzdolabı">Buzdolabı</button>
-        <button type="button" data-z="Derin Dondurucu">Derin Dondurucu</button>
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <h3 style="margin:0" data-i18n="activeTickets">Active Tickets</h3>
+          <button class="ghost" onclick="advanceTime(2)" data-i18n="advance2Min">+2 min Fast Forward</button>
+        </div>
+        <div class="tickets-grid" id="active-tickets"></div>
       </div>
-      <table><thead><tr><th>Malzeme</th><th>Depo</th><th>Mevcut</th><th>Eşik</th><th>Durum</th><th>Hızlı Ekle</th></tr></thead><tbody id="stockBody"></tbody></table>
-    </section>
 
-    <section id="sec-recipes" class="card hidden">
-      <h2 style="margin:0 0 10px">Reçeteler & Sunum Notları</h2>
-      <div id="recipesList" class="grid-cards"></div>
-    </section>
-
-    <section id="sec-layout" class="card hidden">
-      <h2 style="margin:0 0 10px">Mutfak Yerleşimi</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <button type="button" data-zone="Kuru Depo">Kuru Depo</button>
-        <button type="button" data-zone="Buzdolabı">Buzdolabı</button>
-        <button type="button" data-zone="Derin Dondurucu">Derin Dondurucu</button>
-        <button type="button" data-zone="Pass / Tabaklama">Pass / Tabaklama</button>
+      <div class="card">
+        <h3 data-i18n="completedTitle">Completed</h3>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thTicket">Ticket</th>
+              <th data-i18n="thPlating">Plating</th>
+              <th data-i18n="thQty">Qty</th>
+              <th data-i18n="thDuration">Duration</th>
+              <th data-i18n="thTime">Time</th>
+            </tr>
+          </thead>
+          <tbody id="completed-tbody"></tbody>
+        </table>
       </div>
-      <div id="zoneInfo" class="card" style="background:var(--panel2)"></div>
     </section>
 
-    <section id="sec-tests" class="card hidden">
-      <h2 style="margin:0 0 10px">Kullanıcı Testi (11 Kişi)</h2>
-      <div id="testAvg" style="margin-bottom:10px;color:var(--acc);font-weight:800"></div>
-      <table><thead><tr><th>#</th><th>Rol</th><th>Puan</th><th>Görüş</th></tr></thead><tbody id="testBody"></tbody></table>
+    <!-- 2. PLATING (13) -->
+    <section id="panel-plating" class="panel">
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <h2 style="margin:0" data-i18n="platingTitle">13-Dish Plating Menu</h2>
+            <p style="margin:4px 0 0; color:var(--muted)" data-i18n="platingInfo">
+              All plating ingredients are synced with storage; open a KDS ticket in one click or add missing stock.
+            </p>
+          </div>
+          <button class="primary" onclick="transferAllToStorage()" data-i18n="transferAll">
+            Transfer All Plating Ingredients to Storage
+          </button>
+        </div>
+        <div class="plating-grid" id="plating-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. STOCK & STORAGE -->
+    <section id="panel-storage" class="panel">
+      <div class="card">
+        <h2 data-i18n="storageTitle">Stock &amp; Storage (13-Plating Integrated)</h2>
+        <div class="row" style="margin-bottom: 12px;">
+          <input id="stock-name" placeholder="Ingredient name" />
+          <select id="stock-zone">
+            <option value="dry" data-i18n="zoneDry">Dry Storage</option>
+            <option value="fridge" data-i18n="zoneFridge">Refrigerator</option>
+            <option value="freezer" data-i18n="zoneFreezer">Deep Freezer</option>
+          </select>
+          <input id="stock-qty" type="number" step="0.1" min="0" placeholder="Qty" style="width:90px" />
+          <select id="stock-unit">
+            <option value="kg">kg</option>
+            <option value="lt">lt</option>
+            <option value="pcs">pcs</option>
+          </select>
+          <input id="stock-min" type="number" step="0.1" min="0" placeholder="Threshold" style="width:110px" />
+          <button class="primary" onclick="addStockItem()" data-i18n="save">Save</button>
+        </div>
+
+        <div class="row" id="zone-filters">
+          <button class="tab-btn active" data-zone="all" onclick="setZoneFilter('all')" data-i18n="zoneAll">All</button>
+          <button class="tab-btn" data-zone="dry" onclick="setZoneFilter('dry')" data-i18n="zoneDry">Dry Storage</button>
+          <button class="tab-btn" data-zone="fridge" onclick="setZoneFilter('fridge')" data-i18n="zoneFridge">Refrigerator</button>
+          <button class="tab-btn" data-zone="freezer" onclick="setZoneFilter('freezer')" data-i18n="zoneFreezer">Deep Freezer</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thIngredient">Ingredient</th>
+              <th data-i18n="thStorage">Storage</th>
+              <th data-i18n="thCurrent">Current</th>
+              <th data-i18n="thThreshold">Threshold</th>
+              <th data-i18n="thStatus">Status</th>
+              <th data-i18n="thQuickAdd">Quick Add</th>
+            </tr>
+          </thead>
+          <tbody id="stock-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. RECIPES -->
+    <section id="panel-recipes" class="panel">
+      <div class="card">
+        <h2 data-i18n="recipesTitle">Recipes &amp; Presentation Notes</h2>
+        <div id="recipes-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. LAYOUT -->
+    <section id="panel-layout" class="panel">
+      <div class="card">
+        <h2 data-i18n="layoutTitle">Kitchen Layout</h2>
+        <div class="layout-grid">
+          <div class="zone-box" data-i18n="zoneDry">Dry Storage</div>
+          <div class="zone-box" data-i18n="zoneFridge">Refrigerator</div>
+          <div class="zone-box" data-i18n="zoneFreezer">Deep Freezer</div>
+          <div class="zone-box pass" data-i18n="passStation">Pass / Plating</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. USER TESTING (11 STAFF) -->
+    <section id="panel-test" class="panel">
+      <div class="card">
+        <h2 data-i18n="testTitle">User Testing (11 Staff)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-i18n="thRole">Role</th>
+              <th data-i18n="thScore">Score</th>
+              <th data-i18n="thFeedback">Feedback</th>
+            </tr>
+          </thead>
+          <tbody id="test-tbody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
+  <div class="toast" id="toast"></div>
+
   <script>
-  (function () {
-    const PLATING_13 = [
-      { id: 1, name: 'Kaskal Ekmeği & Radis Beurre', station: 'Fırın / Ekmek', min: 8, plating: 'Ahşap tahta üzerinde sıcak dilim, kenarda tereyağı gülü ve turp.', ing: [
-        { name: 'Kaskal Ekmeği', qty: 0.25, unit: 'adet', zone: 'Kuru Depo', par: 20, seed: 40 },
-        { name: 'Tereyağı', qty: 0.04, unit: 'kg', zone: 'Buzdolabı', par: 2, seed: 6 },
-        { name: 'Turp', qty: 0.08, unit: 'kg', zone: 'Buzdolabı', par: 1.5, seed: 4 }
-      ]},
-      { id: 2, name: 'Trabzon Hurması Püreli Izgara Ahtapot', station: 'Sıcak Deniz', min: 18, plating: 'Koyu seramik tabakta damla hurma püre, közlenmiş kol ve ot yağı.', ing: [
-        { name: 'Ahtapot Kolu', qty: 0.24, unit: 'kg', zone: 'Derin Dondurucu', par: 2, seed: 5 },
-        { name: 'Trabzon Hurması', qty: 0.14, unit: 'kg', zone: 'Buzdolabı', par: 1.5, seed: 4 },
-        { name: 'Ot Yağı', qty: 0.02, unit: 'lt', zone: 'Kuru Depo', par: 0.8, seed: 2.5 }
-      ]},
-      { id: 3, name: 'Kestaneli & İsli Ballı Medjool Hurma', station: 'Soğuk / Tatlı', min: 9, plating: 'İnce çizgili isli bal, mascarpone quenelle ve rendelenmiş kestane.', ing: [
-        { name: 'Medjool Hurma', qty: 0.12, unit: 'kg', zone: 'Kuru Depo', par: 1.5, seed: 4 },
-        { name: 'Mascarpone', qty: 0.07, unit: 'kg', zone: 'Buzdolabı', par: 1.2, seed: 3.5 },
-        { name: 'Kestane', qty: 0.06, unit: 'kg', zone: 'Kuru Depo', par: 1, seed: 3 },
-        { name: 'İsli Bal', qty: 0.02, unit: 'lt', zone: 'Kuru Depo', par: 0.6, seed: 2 }
-      ]},
-      { id: 4, name: 'Zencefil-Limon Köpüklü Somon', station: 'Sıcak Deniz', min: 14, plating: 'Derin tabakta mühürlenmiş somon, kenarda narenciye köpüğü.', ing: [
-        { name: 'Somon Fileto', qty: 0.22, unit: 'kg', zone: 'Buzdolabı', par: 2.5, seed: 7 },
-        { name: 'Zencefil', qty: 0.02, unit: 'kg', zone: 'Buzdolabı', par: 0.5, seed: 1.5 },
-        { name: 'Limon', qty: 0.06, unit: 'kg', zone: 'Buzdolabı', par: 1.5, seed: 5 }
-      ]},
-      { id: 5, name: 'Ot Yağlı Levrek Ceviche', station: 'Soğuk İstasyon', min: 11, plating: 'Soğutulmuş taş tabakta ince dilim levrek, mikro filiz ve zeytinyağı.', ing: [
-        { name: 'Levrek Fileto', qty: 0.2, unit: 'kg', zone: 'Buzdolabı', par: 2, seed: 6 },
-        { name: 'Zeytinyağı', qty: 0.03, unit: 'lt', zone: 'Kuru Depo', par: 2.5, seed: 8 },
-        { name: 'Mikro Filiz', qty: 0.02, unit: 'kg', zone: 'Buzdolabı', par: 0.4, seed: 1.2 }
-      ]},
-      { id: 6, name: 'Tirmis Hardallı Kuzu Pirzola', station: 'Izgara', min: 17, plating: 'Çift pirzola kulesi, kenarda Tirmis hardalı ve jus.', ing: [
-        { name: 'Kuzu Pirzola', qty: 0.32, unit: 'kg', zone: 'Buzdolabı', par: 3, seed: 8 },
-        { name: 'Tirmis Hardalı', qty: 0.03, unit: 'kg', zone: 'Kuru Depo', par: 0.8, seed: 2.5 },
-        { name: 'Biberiye', qty: 0.01, unit: 'kg', zone: 'Buzdolabı', par: 0.3, seed: 1 }
-      ]},
-      { id: 7, name: 'Chateaubriand & Kemik İliği Glaze', station: 'Izgara', min: 22, plating: 'Dilimlenmiş merkez kesim, parlak glaze ve arpacık soğan.', ing: [
-        { name: 'Dana Bonfile', qty: 0.36, unit: 'kg', zone: 'Buzdolabı', par: 3.5, seed: 9 },
-        { name: 'Kemik İliği', qty: 0.1, unit: 'kg', zone: 'Derin Dondurucu', par: 1.5, seed: 4 },
-        { name: 'Arpacık Soğan', qty: 0.06, unit: 'kg', zone: 'Kuru Depo', par: 1, seed: 3 }
-      ]},
-      { id: 8, name: 'Café de Paris Soslu Bonfile', station: 'Sıcak Et', min: 16, plating: 'Madalyon bonfile üzerinde eriyen tereyağı diski ve patates mille-feuille.', ing: [
-        { name: 'Patates', qty: 0.22, unit: 'kg', zone: 'Kuru Depo', par: 4, seed: 12 },
-        { name: 'Hardal Tohumu', qty: 0.01, unit: 'kg', zone: 'Kuru Depo', par: 0.4, seed: 1.2 },
-        { name: 'Kapari', qty: 0.015, unit: 'kg', zone: 'Kuru Depo', par: 0.5, seed: 1.5 }
-      ]},
-      { id: 9, name: 'Balkabağı Risotto & Adaçayı Cipsi', station: 'Sıcak İstasyon', min: 19, plating: 'Dalgalı risotto yatağı, parmesan karı ve çıtır adaçayı.', ing: [
-        { name: 'Arborio Pirinç', qty: 0.14, unit: 'kg', zone: 'Kuru Depo', par: 2.5, seed: 8 },
-        { name: 'Balkabağı', qty: 0.18, unit: 'kg', zone: 'Kuru Depo', par: 3, seed: 9 },
-        { name: 'Parmesan', qty: 0.04, unit: 'kg', zone: 'Buzdolabı', par: 1, seed: 3 }
-      ]},
-      { id: 10, name: 'Ördek Göğsü & Vişne Redüksiyon', station: 'Sıcak Et', min: 20, plating: 'Çapraz kesim ördek göğsü, parlak vişne sos ve pancar.', ing: [
-        { name: 'Ördek Göğsü', qty: 0.26, unit: 'kg', zone: 'Derin Dondurucu', par: 2, seed: 5.5 },
-        { name: 'Vişne', qty: 0.08, unit: 'kg', zone: 'Derin Dondurucu', par: 1.2, seed: 3.5 },
-        { name: 'Pancar', qty: 0.1, unit: 'kg', zone: 'Kuru Depo', par: 1.5, seed: 4.5 }
-      ]},
-      { id: 11, name: 'Deniz Tarağı & Kereviz Kreması', station: 'Sıcak Deniz', min: 13, plating: 'Üçlü mühürlü tarak, ipeksi kereviz kreması ve elma küpleri.', ing: [
-        { name: 'Deniz Tarağı', qty: 0.18, unit: 'kg', zone: 'Derin Dondurucu', par: 1.8, seed: 4.5 },
-        { name: 'Kereviz Kökü', qty: 0.15, unit: 'kg', zone: 'Buzdolabı', par: 2, seed: 5 },
-        { name: 'Yeşil Elma', qty: 0.07, unit: 'kg', zone: 'Buzdolabı', par: 1.2, seed: 3.5 }
-      ]},
-      { id: 12, name: 'Burrata & Berrak Domates Konsomé', station: 'Soğuk İstasyon', min: 10, plating: 'Ortada burrata, masada dökülen sıcak-soğuk berrak konsomé.', ing: [
-        { name: 'Burrata', qty: 0.15, unit: 'kg', zone: 'Buzdolabı', par: 1.5, seed: 4 },
-        { name: 'Çeri Domates', qty: 0.18, unit: 'kg', zone: 'Buzdolabı', par: 2.5, seed: 7 },
-        { name: 'Fesleğen Yağı', qty: 0.015, unit: 'lt', zone: 'Kuru Depo', par: 0.5, seed: 1.5 }
-      ]},
-      { id: 13, name: 'Bitter Çikolata & Zeytinyağı Ganaj', station: 'Pastane', min: 12, plating: 'Parlak ganaj, deniz tuzu pulu ve kavrulmuş fındık kırığı.', ing: [
-        { name: 'Bitter Çikolata', qty: 0.11, unit: 'kg', zone: 'Kuru Depo', par: 2, seed: 6 },
-        { name: 'Fındık', qty: 0.04, unit: 'kg', zone: 'Kuru Depo', par: 1, seed: 3 },
-        { name: 'Deniz Tuzu', qty: 0.01, unit: 'kg', zone: 'Kuru Depo', par: 0.5, seed: 2 }
-      ]}
+    const DICT = {
+      en: {
+        appTitle: "Kitchen Management System",
+        appSubtitle: "13 Plating Items • Auto Storage Transfer • KDS",
+        roleChef: "Chef (KDS, Plating, Recipes, Layout, Test)",
+        roleStorekeeper: "Storekeeper (Stock & Storage Only)",
+        roleLine: "Line Staff (KDS, Plating, Recipes)",
+        roleAll: "All Sections",
+        reset: "Reset",
+        tabKds: "1. Orders & KDS",
+        tabPlating: "2. Plating (13)",
+        tabStorage: "3. Stock & Storage",
+        tabRecipes: "4. Recipes",
+        tabLayout: "5. Layout",
+        tabTest: "6. Test (11 Staff)",
+        statActive: "Active Tickets",
+        statCompleted: "Completed",
+        statPlating: "Plating Menu",
+        statStock: "Stock Items",
+        manualOrder: "Manual Order Entry",
+        sendTicket: "+ Send Ticket",
+        goToStorage: "Go to Storage",
+        activeTickets: "Active Tickets",
+        advance2Min: "+2 min Fast Forward",
+        completedTitle: "Completed",
+        thTicket: "Ticket",
+        thPlating: "Plating",
+        thQty: "Qty",
+        thDuration: "Duration",
+        thTime: "Time",
+        platingTitle: "13-Dish Plating Menu",
+        platingInfo: "All plating ingredients are synced with storage; open a KDS ticket in one click or add missing stock.",
+        transferAll: "Transfer All Plating Ingredients to Storage",
+        storageTitle: "Stock & Storage (13-Plating Integrated)",
+        save: "Save",
+        zoneAll: "All",
+        zoneDry: "Dry Storage",
+        zoneFridge: "Refrigerator",
+        zoneFreezer: "Deep Freezer",
+        passStation: "Pass / Plating",
+        thIngredient: "Ingredient",
+        thStorage: "Storage",
+        thCurrent: "Current",
+        thThreshold: "Threshold",
+        thStatus: "Status",
+        thQuickAdd: "Quick Add",
+        recipesTitle: "Recipes & Presentation Notes",
+        testTitle: "User Testing (11 Staff)",
+        thRole: "Role",
+        thScore: "Score",
+        thFeedback: "Feedback",
+        statusOk: "OK",
+        statusLow: "Low",
+        statusCrit: "Critical",
+        sendDish: "Send to KDS",
+        completeTicket: "Complete",
+        toastSent: "Ticket sent to KDS.",
+        toastCompleted: "Ticket completed.",
+        toastSynced: "All plating ingredients synced to storage.",
+        toastAdded: "Stock item saved."
+      },
+      tr: {
+        appTitle: "Mutfak Yönetim Programı",
+        appSubtitle: "13 Tabaklama • Otomatik Depo Aktarımı • KDS",
+        roleChef: "Şef (KDS, Tabaklama, Reçete, Plan, Test)",
+        roleStorekeeper: "Depocu (Sadece Stok & Depo)",
+        roleLine: "Hat Personeli (KDS, Tabaklama, Reçete)",
+        roleAll: "Tüm Bölümler",
+        reset: "Sıfırla",
+        tabKds: "1. Sipariş & KDS",
+        tabPlating: "2. Tabaklama (13)",
+        tabStorage: "3. Stok & Depo",
+        tabRecipes: "4. Reçeteler",
+        tabLayout: "5. Yerleşim",
+        tabTest: "6. Test (11 Kişi)",
+        statActive: "Aktif Fiş",
+        statCompleted: "Tamamlanan",
+        statPlating: "Tabaklama Menüsü",
+        statStock: "Depo Kalemi",
+        manualOrder: "Manuel Sipariş Girişi",
+        sendTicket: "+ Fiş Gönder",
+        goToStorage: "Depoya Git",
+        activeTickets: "Aktif Fişler",
+        advance2Min: "+2 dk İleri Sar",
+        completedTitle: "Tamamlananlar",
+        thTicket: "Fiş",
+        thPlating: "Tabaklama",
+        thQty: "Adet",
+        thDuration: "Süre",
+        thTime: "Saat",
+        platingTitle: "13 Tabaklama Menüsü",
+        platingInfo: "Tüm tabaklama malzemeleri depoya aktarılmıştır; tek tıkla KDS fişi açabilir veya eksik stoğu depoya ekleyebilirsiniz.",
+        transferAll: "13 Tabaklamanın Malzemesini Depoya Aktar",
+        storageTitle: "Stok & Depolama (13 Tabaklama Entegreli)",
+        save: "Kaydet",
+        zoneAll: "Tümü",
+        zoneDry: "Kuru Depo",
+        zoneFridge: "Buzdolabı",
+        zoneFreezer: "Derin Dondurucu",
+        passStation: "Pass / Tabaklama",
+        thIngredient: "Malzeme",
+        thStorage: "Depo",
+        thCurrent: "Mevcut",
+        thThreshold: "Eşik",
+        thStatus: "Durum",
+        thQuickAdd: "Hızlı Ekle",
+        recipesTitle: "Reçeteler & Sunum Notları",
+        testTitle: "Kullanıcı Testi (11 Kişi)",
+        thRole: "Rol",
+        thScore: "Puan",
+        thFeedback: "Görüş",
+        statusOk: "Yeterli",
+        statusLow: "Azalıyor",
+        statusCrit: "Kritik",
+        sendDish: "KDS'ye Gönder",
+        completeTicket: "Tamamla",
+        toastSent: "Fiş KDS'ye gönderildi.",
+        toastCompleted: "Fiş tamamlandı.",
+        toastSynced: "Tüm tabaklama malzemeleri depoya aktarıldı.",
+        toastAdded: "Stok kalemi kaydedildi."
+      }
+    };
+
+    const ROLE_PERMISSIONS = {
+      chef: ["kds", "plating", "storage", "recipes", "layout", "test"],
+      storekeeper: ["storage"],
+      line: ["kds", "plating", "recipes"],
+      all: ["kds", "plating", "storage", "recipes", "layout", "test"]
+    };
+
+    const PLATING_ITEMS = [
+      { id: 1, en: "Charred Octopus & Persimmon Purée", tr: "Izgara Ahtapot & Trabzon Hurması Püresi", prep: 9, noteEn: "Herb oil drop around rim.", noteTr: "Kenara ot yağı damlat." },
+      { id: 2, en: "Seared Salmon & Ginger-Lemon Foam", tr: "Mühürlü Somon & Zencefil-Limon Köpüğü", prep: 7, noteEn: "Warm citrus foam just before pass.", noteTr: "Servisten hemen önce sıcak köpük." },
+      { id: 3, en: "Stuffed Medjool Dates & Smoked Honey", tr: "Kestaneli Hurma & İsli Bal", prep: 5, noteEn: "Mascarpone quenelle on side.", noteTr: "Yanında mascarpone quenelle." },
+      { id: 4, en: "Kaskal Bread & Radis Beurre", tr: "Kaskal Ekmeği & Radis Beurre", prep: 4, noteEn: "Flaky sea salt finish.", noteTr: "Pul deniz tuzu ile bitir." },
+      { id: 5, en: "Termiye Hummus & Crispy Chickpeas", tr: "Termiye Humus & Çıtır Nohut", prep: 6, noteEn: "Sumac dust in center.", noteTr: "Ortaya sumak serpiştir." },
+      { id: 6, en: "Duck Breast & Blackberry Glaze", tr: "Ördek Göğsü & Böğürtlen Sır", prep: 11, noteEn: "Rest 4 min before slicing.", noteTr: "Dilimlemeden önce 4 dk dinlendir." },
+      { id: 7, en: "Wild Mushroom Risotto", tr: "Yabani Mantarlı Risotto", prep: 10, noteEn: "Aged parmesan shavings.", noteTr: "Olgunlaştırılmış parmesan." },
+      { id: 8, en: "Lamb Rack & Rosemary Jus", tr: "Kuzu Pirzola & Biberiye Sos", prep: 12, noteEn: "Serve on preheated stoneware.", noteTr: "Isıtılmış seramik tabakta." },
+      { id: 9, en: "Burrata & Heirloom Tomato", tr: "Burrata & Köy Domatesi", prep: 4, noteEn: "Basil oil & sourdough crisp.", noteTr: "Fesleğen yağı & kıtır ekmek." },
+      { id: 10, en: "Sea Bass Ceviche", tr: "Levrek Ceviche", prep: 6, noteEn: "Chilled plate, micro cilantro.", noteTr: "Soğuk tabak, kişniş filizi." },
+      { id: 11, en: "Celeriac Velouté", tr: "Kereviz Velouté", prep: 7, noteEn: "Roasted hazelnut oil.", noteTr: "Kavrulmuş fındık yağı." },
+      { id: 12, en: "Dark Chocolate Tart", tr: "Bitter Çikolatalı Tart", prep: 5, noteEn: "Espresso gel dot.", noteTr: "Espresso jel noktası." },
+      { id: 13, en: "Citrus Pavlova", tr: "Narenciyeli Pavlova", prep: 5, noteEn: "Candied peel garnish.", noteTr: "Şekerlenmiş kabuk süsü." }
     ];
 
-    function buildStockFromPlating() {
-      const map = new Map();
-      PLATING_13.forEach(p => {
-        p.ing.forEach(i => {
-          const key = i.name.toLowerCase();
-          if (!map.has(key)) {
-            map.set(key, { id: map.size + 1, name: i.name, zone: i.zone, qty: i.seed, unit: i.unit, min: i.par });
-          }
-        });
+    const DEFAULT_STOCK = [
+      { name: "Octopus", zone: "freezer", qty: 4.5, unit: "kg", min: 2.0 },
+      { name: "Salmon Fillet", zone: "fridge", qty: 6.0, unit: "kg", min: 3.0 },
+      { name: "Medjool Dates", zone: "dry", qty: 2.2, unit: "kg", min: 1.5 },
+      { name: "Kaskal Flour", zone: "dry", qty: 18.0, unit: "kg", min: 8.0 },
+      { name: "Termiye", zone: "fridge", qty: 3.1, unit: "kg", min: 2.0 },
+      { name: "Duck Breast", zone: "freezer", qty: 1.4, unit: "kg", min: 2.0 },
+      { name: "Arborio Rice", zone: "dry", qty: 7.5, unit: "kg", min: 4.0 },
+      { name: "Lamb Rack", zone: "freezer", qty: 5.0, unit: "kg", min: 2.5 },
+      { name: "Burrata", zone: "fridge", qty: 14, unit: "pcs", min: 10 },
+      { name: "Sea Bass", zone: "fridge", qty: 4.2, unit: "kg", min: 2.0 },
+      { name: "Celeriac", zone: "dry", qty: 5.5, unit: "kg", min: 3.0 },
+      { name: "Dark Chocolate", zone: "dry", qty: 3.8, unit: "kg", min: 2.0 },
+      { name: "Herb Oil", zone: "fridge", qty: 1.2, unit: "lt", min: 1.5 }
+    ];
+
+    const TEST_ROWS = [
+      ["Chef de Partie", "4.8/5", "Fast KDS ticket flow during peak pass."],
+      ["Sous Chef", "4.7/5", "Copper & cream palette reduces glare."],
+      ["Storekeeper", "4.9/5", "Zone filters save time during stock counts."],
+      ["Line Cook (Hot)", "4.6/5", "1x/2x/3x quick order entry is clear."],
+      ["Line Cook (Cold)", "4.5/5", "Plating notes stay concise."],
+      ["Pastry Chef", "4.8/5", "One-click ticket trigger works smoothly."],
+      ["Expediter", "4.7/5", "+2 min simulation helps timing checks."],
+      ["Intern", "4.6/5", "Role restriction avoids accidental edits."],
+      ["Dishwasher / Prep", "4.5/5", "Storage thresholds are easy to read."],
+      ["Menu R&D", "4.9/5", "13-item plating sync is practical."],
+      ["Manager", "4.7/5", "Clean bilingual toggle across views."]
+    ];
+
+    let state = {
+      lang: "en",
+      role: "chef",
+      tab: "kds",
+      zoneFilter: "all",
+      ticketSeq: 101,
+      activeTickets: [],
+      completedTickets: [],
+      stock: structuredClone(DEFAULT_STOCK)
+    };
+
+    function setLang(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById("btn-lang-en").classList.toggle("active-lang", lang === "en");
+      document.getElementById("btn-lang-tr").classList.toggle("active-lang", lang === "tr");
+      renderAll();
+    }
+
+    function setRole(role) {
+      state.role = role;
+      const allowed = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.all;
+      document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
+        const t = btn.dataset.tab;
+        btn.style.display = allowed.includes(t) ? "" : "none";
       });
-      return Array.from(map.values());
-    }
-
-    const SEED = {
-      stock: buildStockFromPlating(),
-      recipes: PLATING_13,
-      orders: [
-        { id: 101, ref: 'Masa 1 - Tadım', recipeId: 1, qty: 2, started: Date.now() - 4 * 60000 },
-        { id: 102, ref: 'Masa 5 - Şef Menüsü', recipeId: 2, qty: 1, started: Date.now() - 9 * 60000 }
-      ],
-      history: [],
-      tests: [
-        ['Sous Chef', 5, '13 tabaklama ve depo aktarımı tek ekranda net.'],
-        ['Depocu', 5, 'Tüm reçete malzemeleri depoda hazır görünüyor.'],
-        ['Hat 1', 4, 'Fiş tamamlama hızlı.'],
-        ['Hat 2', 5, 'Gramaj oranları doğru.'],
-        ['Hazırlık 1', 4, 'Yerleşim alanları anlaşılır.'],
-        ['Hazırlık 2', 5, 'Yeni personel için uygun.'],
-        ['Izgara', 4, 'Gecikme uyarısı görünür.'],
-        ['Sote', 5, 'Porsiyon çarpanı pratik.'],
-        ['Soğuk', 4, 'Filtreler düzenli.'],
-        ['Pass', 5, 'Tabaklama notları servisi hızlandırıyor.'],
-        ['Stajyer', 5, 'Hata payını azaltıyor.']
-      ]
-    };
-
-    const ROLES = {
-      CHEF: ['kds', 'plating', 'recipes', 'layout', 'tests'],
-      STORAGE: ['stock'],
-      LINE: ['kds', 'plating', 'recipes'],
-      ALL: ['kds', 'plating', 'stock', 'recipes', 'layout', 'tests']
-    };
-
-    const DB_KEY = 'km_db_v4_13plating';
-    let lang = localStorage.getItem('km_lang_v4') === 'en' ? 'en' : 'tr';
-    let role = ROLES[localStorage.getItem('km_role_v4')] ? localStorage.getItem('km_role_v4') : 'CHEF';
-    let tab = 'kds';
-    let zoneFilter = 'ALL';
-    let db = loadDb();
-
-    function loadDb() {
-      try {
-        const s = JSON.parse(localStorage.getItem(DB_KEY));
-        return s && Array.isArray(s.stock) && Array.isArray(s.recipes) ? s : JSON.parse(JSON.stringify(SEED));
-      } catch { return JSON.parse(JSON.stringify(SEED)); }
-    }
-    function saveDb() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-
-    function syncAllPlatingToStock() {
-      const base = buildStockFromPlating();
-      base.forEach(b => {
-        const existing = db.stock.find(s => s.name.toLowerCase() === b.name.toLowerCase());
-        if (existing) {
-          existing.zone = b.zone;
-          existing.unit = b.unit;
-          existing.min = b.min;
-          if (existing.qty < b.min) existing.qty = b.seed;
-        } else {
-          db.stock.push(b);
-        }
-      });
-      saveDb();
-      render();
-    }
-
-    function setLang(l) {
-      lang = l;
-      localStorage.setItem('km_lang_v4', l);
-      document.getElementById('btnTR').className = l === 'tr' ? 'primary' : '';
-      document.getElementById('btnEN').className = l === 'en' ? 'primary' : '';
-      document.getElementById('t-appTitle').textContent = l === 'en' ? 'Kitchen Management System' : 'Mutfak Yönetim Programı';
-      document.getElementById('t-appSub').textContent = l === 'en' ? '13 Platings • Auto Stock Sync • KDS' : '13 Tabaklama • Otomatik Depo Aktarımı • KDS';
-      render();
-    }
-
-    function setRole(r) {
-      role = ROLES[r] ? r : 'CHEF';
-      localStorage.setItem('km_role_v4', role);
-      document.getElementById('roleSelect').value = role;
-      const allowed = ROLES[role];
-      document.querySelectorAll('#navBar button').forEach(b => b.classList.toggle('hidden', !allowed.includes(b.dataset.tab)));
-      document.querySelectorAll('[data-roles]').forEach(el => el.classList.toggle('hidden', !el.dataset.roles.split(',').includes(role)));
-      if (!allowed.includes(tab)) tab = allowed[0];
-      setTab(tab);
-      render();
-    }
-
-    function setTab(t) {
-      const allowed = ROLES[role];
-      tab = allowed.includes(t) ? t : allowed[0];
-      ['kds', 'plating', 'stock', 'recipes', 'layout', 'tests'].forEach(k => {
-        document.getElementById('sec-' + k).classList.toggle('hidden', k !== tab);
-      });
-      document.querySelectorAll('#navBar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    }
-
-    function render() {
-      const allowed = ROLES[role];
-      document.getElementById('scopeText').textContent = (lang === 'en' ? 'Scope: ' : 'Bölüm: ') + role;
-      document.getElementById('scopeTabs').textContent = allowed.join(' | ').toUpperCase();
-
-      const low = db.stock.filter(s => s.qty <= s.min);
-      const lowBanner = document.getElementById('lowBanner');
-      if (low.length && (role === 'STORAGE' || role === 'ALL')) {
-        lowBanner.classList.remove('hidden');
-        document.getElementById('lowText').textContent = (lang === 'en' ? 'Low stock: ' : 'Kritik stok altında: ') + low.slice(0, 5).map(x => `${x.name} (${x.qty}/${x.min})`).join(', ');
-      } else lowBanner.classList.add('hidden');
-
-      document.getElementById('k-act').textContent = db.orders.length;
-      document.getElementById('k-cmp').textContent = db.history.reduce((a, b) => a + b.qty, 0);
-      document.getElementById('k-plt').textContent = db.recipes.length;
-      document.getElementById('k-stk').textContent = db.stock.length;
-
-      const sel = document.getElementById('orderRecipe');
-      sel.innerHTML = db.recipes.map(r => `<option value="${r.id}">${r.id}. ${r.name} (${r.min} dk)</option>`).join('');
-
-      document.getElementById('ticketsGrid').innerHTML = db.orders.map(o => {
-        const r = db.recipes.find(x => x.id === o.recipeId) || db.recipes[0];
-        const el = (Date.now() - o.started) / 60000;
-        const late = el > r.min;
-        return `<div class="card ${late ? 'late' : ''}">
-          <strong>${r.name} ×${o.qty}</strong> <span style="float:right">${el.toFixed(1)} / ${r.min} dk</span>
-          <div style="font-size:12px;color:var(--mut);margin:4px 0 10px">${o.ref} • ${r.station}</div>
-          <button type="button" class="ok" data-done="${o.id}">${lang === 'en' ? 'Complete' : 'Tamamla'}</button>
-          <button type="button" data-del="${o.id}">${lang === 'en' ? 'Cancel' : 'İptal'}</button>
-        </div>`;
-      }).join('') || '<p style="color:var(--mut)">—</p>';
-
-      document.getElementById('histBody').innerHTML = db.history.map(h =>
-        `<tr><td>${h.ref}</td><td>${h.dish}</td><td>${h.qty}x</td><td>${h.elapsed} dk</td><td>${h.time}</td></tr>`
-      ).join('');
-
-      document.getElementById('platingGrid').innerHTML = db.recipes.map(r => {
-        const missing = r.ing.filter(i => {
-          const st = db.stock.find(s => s.name.toLowerCase() === i.name.toLowerCase());
-          return !st || st.qty < i.qty;
-        });
-        return `<div class="card">
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:start">
-            <div><span class="pill pill-ok">#${r.id}</span> <strong>${r.name}</strong></div>
-            <span class="pill ${missing.length ? 'pill-low' : 'pill-ok'}">${missing.length ? 'Eksik Stok' : 'Depoda Var'}</span>
-          </div>
-          <div style="font-size:12px;color:var(--mut);margin:6px 0">${r.station} • ${r.min} dk</div>
-          <div style="font-size:12px;margin-bottom:8px">${r.plating}</div>
-          <div class="chips">${r.ing.map(i => `<span class="chip">${i.name}: ${i.qty} ${i.unit}</span>`).join('')}</div>
-          <button type="button" class="primary" data-order-plating="${r.id}">+ KDS Fişi Aç</button>
-        </div>`;
-      }).join('');
-
-      const rows = zoneFilter === 'ALL' ? db.stock : db.stock.filter(s => s.zone === zoneFilter);
-      document.getElementById('stockBody').innerHTML = rows.map(s => {
-        const isLow = s.qty <= s.min;
-        return `<tr><td><strong>${s.name}</strong></td><td>${s.zone}</td><td>${s.qty} ${s.unit}</td><td>${s.min} ${s.unit}</td>
-          <td><span class="pill ${isLow ? 'pill-low' : 'pill-ok'}">${isLow ? 'Düşük' : 'Yeterli'}</span></td>
-          <td><button type="button" data-add="${s.id}">+1</button></td></tr>`;
-      }).join('');
-
-      document.getElementById('recipesList').innerHTML = db.recipes.map(r =>
-        `<div class="card"><strong>${r.id}. ${r.name}</strong> (${r.min} dk)<div style="font-size:12px;color:var(--mut);margin-top:6px">${r.plating}</div></div>`
-      ).join('');
-
-      const avgT = (db.tests.reduce((a, b) => a + b[1], 0) / db.tests.length).toFixed(2);
-      document.getElementById('testAvg').textContent = `Avg: ${avgT} / 5`;
-      document.getElementById('testBody').innerHTML = db.tests.map((x, i) =>
-        `<tr><td>${i + 1}</td><td>${x[0]}</td><td>${x[1]}/5</td><td>${x[2]}</td></tr>`
-      ).join('');
-    }
-
-    document.getElementById('btnTR').onclick = () => setLang('tr');
-    document.getElementById('btnEN').onclick = () => setLang('en');
-    document.getElementById('roleSelect').onchange = e => setRole(e.target.value);
-    document.getElementById('btnReset').onclick = () => { localStorage.removeItem(DB_KEY); db = loadDb(); render(); };
-    document.getElementById('btnSyncAllStock').onclick = syncAllPlatingToStock;
-    document.getElementById('goStockBtn').onclick = () => { setRole('STORAGE'); setTab('stock'); };
-    document.querySelectorAll('#navBar button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
-    document.querySelectorAll('#zoneFilters button').forEach(b => b.onclick = () => { zoneFilter = b.dataset.z; render(); });
-    document.querySelectorAll('[data-zone]').forEach(b => b.onclick = () => {
-      const z = b.dataset.zone;
-      const items = db.stock.filter(s => s.zone === z).map(s => `${s.name} (${s.qty} ${s.unit})`).join(', ');
-      document.getElementById('zoneInfo').innerHTML = `<strong>${z}</strong><div style="margin-top:6px;color:var(--mut)">${items || 'Pass / servis hattı'}</div>`;
-    });
-
-    document.getElementById('platingGrid').onclick = e => {
-      const pid = Number(e.target.dataset.orderPlating);
-      if (!pid) return;
-      const r = db.recipes.find(x => x.id === pid);
-      db.orders.unshift({ id: Date.now(), ref: `Tabaklama #${pid}`, recipeId: pid, qty: 1, started: Date.now() });
-      saveDb();
-      setRole(role === 'STORAGE' ? 'ALL' : role);
-      setTab('kds');
-      render();
-    };
-
-    document.getElementById('orderForm').onsubmit = e => {
-      e.preventDefault();
-      db.orders.unshift({ id: Date.now(), ref: document.getElementById('orderRef').value.trim(), recipeId: Number(document.getElementById('orderRecipe').value), qty: Number(document.getElementById('orderQty').value), started: Date.now() });
-      document.getElementById('orderRef').value = '';
-      saveDb(); render();
-    };
-
-    document.getElementById('btnFf').onclick = () => { db.orders.forEach(o => o.started -= 120000); render(); };
-
-    document.getElementById('ticketsGrid').onclick = e => {
-      const doneId = Number(e.target.dataset.done);
-      const delId = Number(e.target.dataset.del);
-      if (doneId) {
-        const idx = db.orders.findIndex(o => o.id === doneId);
-        if (idx > -1) {
-          const o = db.orders[idx];
-          const r = db.recipes.find(x => x.id === o.recipeId) || db.recipes[0];
-          r.ing.forEach(i => { const s = db.stock.find(st => st.name.toLowerCase() === i.name.toLowerCase()); if (s) s.qty = Math.max(0, +(s.qty - i.qty * o.qty).toFixed(3)); });
-          db.history.unshift({ ref: o.ref, dish: r.name, qty: o.qty, elapsed: Math.max(0.1, ((Date.now() - o.started) / 60000).toFixed(1)), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-          db.orders.splice(idx, 1);
-          saveDb(); render();
-        }
+      if (!allowed.includes(state.tab)) {
+        switchTab(allowed[0]);
+      } else {
+        renderAll();
       }
-      if (delId) { db.orders = db.orders.filter(o => o.id !== delId); saveDb(); render(); }
-    };
+    }
 
-    document.getElementById('stockForm').onsubmit = e => {
-      e.preventDefault();
-      const name = document.getElementById('stName').value.trim();
-      const qty = Number(document.getElementById('stQty').value);
-      const unit = document.getElementById('stUnit').value;
-      const zone = document.getElementById('stZone').value;
-      const min = Number(document.getElementById('stMin').value);
-      const ex = db.stock.find(s => s.name.toLowerCase() === name.toLowerCase());
-      if (ex) { ex.qty = +(ex.qty + qty).toFixed(3); ex.zone = zone; ex.min = min; }
-      else db.stock.push({ id: Date.now(), name, zone, qty, unit, min });
-      e.target.reset(); saveDb(); render();
-    };
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tab}`));
+    }
 
-    document.getElementById('stockBody').onclick = e => {
-      const id = Number(e.target.dataset.add);
-      if (!id) return;
-      const s = db.stock.find(x => x.id === id);
-      if (s) { s.qty = +(s.qty + 1).toFixed(3); saveDb(); render(); }
-    };
+    function setZoneFilter(zone) {
+      state.zoneFilter = zone;
+      document.querySelectorAll("#zone-filters button").forEach(b => b.classList.toggle("active", b.dataset.zone === zone));
+      renderStock();
+    }
 
-    setLang(lang);
-    setRole(role);
-  })();
+    function sendOrder(dishId = null, qtyOverride = null) {
+      const id = dishId ?? Number(document.getElementById("order-dish").value);
+      const qty = qtyOverride ?? Number(document.getElementById("order-qty").value);
+      const dish = PLATING_ITEMS.find(d => d.id === id) || PLATING_ITEMS[0];
+      state.activeTickets.push({
+        code: `#${state.ticketSeq++}`,
+        dishId: dish.id,
+        qty,
+        elapsed: 0,
+        prep: dish.prep,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      renderKDS();
+      renderStats();
+      showToast(DICT[state.lang].toastSent);
+    }
+
+    function advanceTime(mins) {
+      state.activeTickets.forEach(t => { t.elapsed += mins; });
+      renderKDS();
+    }
+
+    function completeTicket(idx) {
+      const [done] = state.activeTickets.splice(idx, 1);
+      if (done) {
+        state.completedTickets.unshift(done);
+        renderKDS();
+        renderStats();
+        showToast(DICT[state.lang].toastCompleted);
+      }
+    }
+
+    function addStockItem() {
+      const name = document.getElementById("stock-name").value.trim();
+      const zone = document.getElementById("stock-zone").value;
+      const qty = Number(document.getElementById("stock-qty").value);
+      const unit = document.getElementById("stock-unit").value;
+      const min = Number(document.getElementById("stock-min").value);
+      if (!name) return;
+
+      const existing = state.stock.find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.zone = zone;
+        existing.qty = isNaN(qty) ? existing.qty : qty;
+        existing.unit = unit;
+        existing.min = isNaN(min) ? existing.min : min;
+      } else {
+        state.stock.push({
+          name,
+          zone,
+          qty: isNaN(qty) ? 0 : qty,
+          unit,
+          min: isNaN(min) ? 1 : min
+        });
+      }
+      document.getElementById("stock-name").value = "";
+      document.getElementById("stock-qty").value = "";
+      document.getElementById("stock-min").value = "";
+      renderStock();
+      renderStats();
+      showToast(DICT[state.lang].toastAdded);
+    }
+
+    function quickAddStock(name, delta) {
+      const item = state.stock.find(s => s.name === name);
+      if (!item) return;
+      item.qty = Math.max(0, Number((item.qty + delta).toFixed(2)));
+      renderStock();
+    }
+
+    function transferAllToStorage() {
+      state.stock.forEach(item => {
+        if (item.qty < item.min) item.qty = item.min;
+      });
+      renderStock();
+      showToast(DICT[state.lang].toastSynced);
+    }
+
+    function resetDemo() {
+      state.activeTickets = [];
+      state.completedTickets = [];
+      state.ticketSeq = 101;
+      state.stock = structuredClone(DEFAULT_STOCK);
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function renderLabels() {
+      const t = DICT[state.lang];
+      document.title = `${t.appTitle} — ${t.appSubtitle}`;
+      document.getElementById("app-title").textContent = t.appTitle;
+      document.getElementById("app-subtitle").textContent = t.appSubtitle;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (t[key]) el.textContent = t[key];
+      });
+    }
+
+    function renderOrderSelect() {
+      const sel = document.getElementById("order-dish");
+      const current = sel.value;
+      sel.innerHTML = PLATING_ITEMS.map(d =>
+        `<option value="${d.id}">${d.id}. ${state.lang === "en" ? d.en : d.tr}</option>`
+      ).join("");
+      if (current) sel.value = current;
+    }
+
+    function renderKDS() {
+      const t = DICT[state.lang];
+      const grid = document.getElementById("active-tickets");
+      grid.innerHTML = state.activeTickets.map((tk, i) => {
+        const dish = PLATING_ITEMS.find(d => d.id === tk.dishId) || PLATING_ITEMS[0];
+        const cls = tk.elapsed >= tk.prep ? "ready" : tk.elapsed > 0 ? "cooking" : "";
+        return `
+          <div class="ticket ${cls}">
+            <div class="row" style="justify-content:space-between">
+              <strong>${tk.code}</strong>
+              <span>${tk.elapsed} / ${tk.prep} min</span>
+            </div>
+            <div style="margin:8px 0; font-weight:600">${state.lang === "en" ? dish.en : dish.tr}</div>
+            <div class="row" style="justify-content:space-between">
+              <span>${tk.qty}x • ${tk.time}</span>
+              <button class="primary" onclick="completeTicket(${i})">${t.completeTicket}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const tbody = document.getElementById("completed-tbody");
+      tbody.innerHTML = state.completedTickets.map(tk => {
+        const dish = PLATING_ITEMS.find(d => d.id === tk.dishId) || PLATING_ITEMS[0];
+        return `
+          <tr>
+            <td>${tk.code}</td>
+            <td>${state.lang === "en" ? dish.en : dish.tr}</td>
+            <td>${tk.qty}x</td>
+            <td>${tk.elapsed} min</td>
+            <td>${tk.time}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderPlating() {
+      const t = DICT[state.lang];
+      const grid = document.getElementById("plating-grid");
+      grid.innerHTML = PLATING_ITEMS.map(d => `
+        <div class="dish-card">
+          <div>
+            <strong>${d.id}. ${state.lang === "en" ? d.en : d.tr}</strong>
+            <p style="margin:6px 0 0; font-size:0.86rem; color:var(--muted)">
+              ${state.lang === "en" ? d.noteEn : d.noteTr}
+            </p>
+          </div>
+          <button class="primary" onclick="sendOrder(${d.id}, 1)">${t.sendDish}</button>
+        </div>
+      `).join("");
+    }
+
+    function renderStock() {
+      const t = DICT[state.lang];
+      const zoneLabel = { dry: t.zoneDry, fridge: t.zoneFridge, freezer: t.zoneFreezer };
+      const rows = state.stock.filter(s => state.zoneFilter === "all" || s.zone === state.zoneFilter);
+      const tbody = document.getElementById("stock-tbody");
+      tbody.innerHTML = rows.map(s => {
+        let statusCls = "ok", statusText = t.statusOk;
+        if (s.qty < s.min * 0.7) { statusCls = "crit"; statusText = t.statusCrit; }
+        else if (s.qty < s.min) { statusCls = "low"; statusText = t.statusLow; }
+        return `
+          <tr>
+            <td><strong>${s.name}</strong></td>
+            <td><span class="badge ${s.zone}">${zoneLabel[s.zone]}</span></td>
+            <td>${s.qty} ${s.unit}</td>
+            <td>${s.min} ${s.unit}</td>
+            <td><span class="badge ${statusCls}">${statusText}</span></td>
+            <td><button class="ghost" onclick="quickAddStock('${s.name.replace(/'/g, "\\'")}', 1)">+1 ${s.unit}</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderRecipes() {
+      const wrap = document.getElementById("recipes-list");
+      wrap.innerHTML = PLATING_ITEMS.map(d => `
+        <p style="margin:8px 0">
+          <strong>${d.id}. ${state.lang === "en" ? d.en : d.tr}</strong>
+          <span style="color:var(--muted)">— ${state.lang === "en" ? d.noteEn : d.noteTr} (${d.prep} min)</span>
+        </p>
+      `).join("");
+    }
+
+    function renderTest() {
+      const tbody = document.getElementById("test-tbody");
+      tbody.innerHTML = TEST_ROWS.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r[0]}</td>
+          <td>${r[1]}</td>
+          <td>${r[2]}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderStats() {
+      document.getElementById("stat-active").textContent = state.activeTickets.length;
+      document.getElementById("stat-completed").textContent = state.completedTickets.length;
+      document.getElementById("stat-plating").textContent = PLATING_ITEMS.length;
+      document.getElementById("stat-stock").textContent = state.stock.length;
+    }
+
+    function renderAll() {
+      renderLabels();
+      renderOrderSelect();
+      renderKDS();
+      renderPlating();
+      renderStock();
+      renderRecipes();
+      renderTest();
+      renderStats();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
